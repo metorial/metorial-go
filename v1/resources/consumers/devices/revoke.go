@@ -7,8 +7,9 @@ import (
 
 // ConsumersDevicesRevokeOutputClients represents the consumers devices revoke output clients type.
 type ConsumersDevicesRevokeOutputClients struct {
+	// Object - String representing the object’s type.
 	Object string `json:"object"`
-	// Key - The AI tool identifier.
+	// Key - Which AI tool this entry is for.
 	Key string `json:"key"`
 	// Name - The AI tool name.
 	Name string `json:"name"`
@@ -26,10 +27,37 @@ type ConsumersDevicesRevokeOutputClients struct {
 	ExcludedSkillIds []string `json:"excluded_skill_ids"`
 }
 
+// ConsumersDevicesRevokeOutputDetections represents the consumers devices revoke output detections type.
+type ConsumersDevicesRevokeOutputDetections struct {
+	// Object - String representing the object’s type.
+	Object string `json:"object"`
+	// Id - Unique ID.
+	Id string `json:"id"`
+	// ToolKey - Catalog key of the AI tool.
+	ToolKey string `json:"tool_key"`
+	// ToolName - Name of the AI tool in the detection catalog.
+	ToolName string `json:"tool_name"`
+	// State - `running` when a process of the tool was found running, otherwise `installed`.
+	State string `json:"state"`
+	// Confidence - How sure the device is that the tool is present: `high` when two or more kinds of signal matched, `low` when only a process or only an executable on the `PATH` matched, otherwise `medium`.
+	Confidence string `json:"confidence"`
+	// SignalKinds - Kinds of signal that matched: `config_dir`, `app`, `path` (an executable on the `PATH`), `ide_extension` or `process`.
+	SignalKinds []string `json:"signal_kinds"`
+	// Version - Version of the tool as installed. `null` when the device could not read it.
+	Version *string `json:"version,omitempty"`
+	// Stale - `true` when the device has sent no detection report for 30 days. Stale detections are not counted on AI tools.
+	Stale bool `json:"stale"`
+	// FirstSeenAt - When a report from this device first listed the tool.
+	FirstSeenAt time.Time `json:"first_seen_at"`
+	// LastSeenAt - When the latest report that listed the tool was generated on the device.
+	LastSeenAt time.Time `json:"last_seen_at"`
+}
+
 // ConsumersDevicesRevokeOutput represents the consumers devices revoke output type.
 type ConsumersDevicesRevokeOutput struct {
+	// Object - String representing the object’s type.
 	Object string `json:"object"`
-	// Id - The device ID.
+	// Id - Unique ID.
 	Id string `json:"id"`
 	// Status - Whether the device is signed in (`active`), was signed out from the app (`signed_out`), or was revoked from the portal or dashboard (`revoked`).
 	Status string `json:"status"`
@@ -45,13 +73,15 @@ type ConsumersDevicesRevokeOutput struct {
 	AppVersion string `json:"app_version"`
 	// Clients - The AI tools the device reported, with what each one receives.
 	Clients []ConsumersDevicesRevokeOutputClients `json:"clients"`
+	// Detections - AI tools found on the device by its latest detection report. Always empty while AI tool detection is off for the instance or not available to the organization; turning it off deletes what devices reported.
+	Detections []ConsumersDevicesRevokeOutputDetections `json:"detections"`
 	// LastSeenAt - When the device last checked in.
 	LastSeenAt time.Time `json:"last_seen_at"`
-	// RevokedAt - When the device was revoked.
+	// RevokedAt - When the device was revoked. Revoked devices stay listable.
 	RevokedAt *time.Time `json:"revoked_at,omitempty"`
-	// CreatedAt - When the device was enrolled.
+	// CreatedAt - Creation time.
 	CreatedAt time.Time `json:"created_at"`
-	// UpdatedAt - When the device was last updated.
+	// UpdatedAt - Last update time.
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
