@@ -13,54 +13,71 @@ type ProviderDeploymentsAuthConfigsImportsGetOutputAuthConfigToolFilter struct {
 	Filters             *[]any  `json:"filters,omitempty"`
 }
 
+// ProviderDeploymentsAuthConfigsImportsGetOutputAuthConfigProfile - External account the credentials belong to.
+type ProviderDeploymentsAuthConfigsImportsGetOutputAuthConfigProfile struct {
+	// Status - `pending` while the account is still being looked up. `unsupported` when the provider exposes no account details, as with API keys. `null` until the account has been checked.
+	Status *string `json:"status,omitempty"`
+	// Uid - Stable ID of the external account at the provider. Stays the same when the email or name changes.
+	Uid *string `json:"uid,omitempty"`
+	// Email - Email address of the external account, if the provider shares it.
+	Email *string `json:"email,omitempty"`
+	// Name - Display name of the external account, if the provider shares it.
+	Name *string `json:"name,omitempty"`
+	// ImageUrl - Avatar image URL of the external account, if the provider shares it.
+	ImageUrl *string `json:"image_url,omitempty"`
+}
+
 // ProviderDeploymentsAuthConfigsImportsGetOutputAuthConfigDeployment represents the provider deployments auth configs imports get output auth config deployment type.
 type ProviderDeploymentsAuthConfigsImportsGetOutputAuthConfigDeployment struct {
-	// Object - String representing the object's type
+	// Object - String representing the object’s type.
 	Object string `json:"object"`
-	// Id - Deployment ID
+	// Id - Unique ID.
 	Id string `json:"id"`
-	// IsDefault - Whether this is the default deployment
+	// IsDefault - Used when a request doesn't name a deployment.
 	IsDefault bool `json:"is_default"`
-	// Name - Deployment name
+	// Name - Display name.
 	Name *string `json:"name,omitempty"`
-	// Description - Description
+	// Description - Free-text description.
 	Description *string `json:"description,omitempty"`
-	// Metadata - Custom key-value pairs for storing additional information
+	// Metadata - Custom data you attach to identify or organize this record.
 	Metadata *map[string]any `json:"metadata,omitempty"`
-	// ProviderId - Provider ID
+	// ProviderId - Provider this deployment belongs to.
 	ProviderId string `json:"provider_id"`
-	// CreatedAt - Timestamp when created
+	// CreatedAt - Creation time.
 	CreatedAt time.Time `json:"created_at"`
-	// UpdatedAt - Timestamp when last updated
+	// UpdatedAt - Last update time.
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
 // ProviderDeploymentsAuthConfigsImportsGetOutputAuthConfigCredentials represents the provider deployments auth configs imports get output auth config credentials type.
 type ProviderDeploymentsAuthConfigsImportsGetOutputAuthConfigCredentials struct {
-	// Object - String representing the object's type
+	// Object - String representing the object’s type.
 	Object string `json:"object"`
-	// Id - Unique credentials identifier
-	Id   string `json:"id"`
+	// Id - Unique ID.
+	Id string `json:"id"`
+	// Type - Must be `oauth`.
 	Type string `json:"type"`
-	// Status - Credentials status
+	// Status - Archived once the credentials are archived. Archived credentials stay listable.
 	Status string `json:"status"`
-	// IsDefault - Whether this is the default credentials for the provider
+	// IsDefault - Used when a request doesn't name credentials.
 	IsDefault bool `json:"is_default"`
-	// IsManaged - Whether these credentials are managed by Metorial
+	// IsManaged - Whether Metorial or the installation administrator manages these OAuth credentials.
 	IsManaged bool `json:"is_managed"`
-	// Name - Display name
+	// ManagedBy - Who manages these credentials: Metorial, or the administrator of this self-hosted installation. Null for credentials created in the project.
+	ManagedBy *string `json:"managed_by,omitempty"`
+	// Name - Display name.
 	Name *string `json:"name,omitempty"`
-	// Description - Description
+	// Description - Free-text description.
 	Description *string `json:"description,omitempty"`
-	// Metadata - Custom key-value pairs for storing additional information
+	// Metadata - Custom data you attach to identify or organize this record.
 	Metadata *map[string]any `json:"metadata,omitempty"`
 	// Scopes - OAuth scopes requested by this credential
 	Scopes *[]string `json:"scopes,omitempty"`
-	// ProviderId - Provider ID
+	// ProviderId - Provider these credentials belong to.
 	ProviderId string `json:"provider_id"`
-	// CreatedAt - Timestamp when created
+	// CreatedAt - Creation time.
 	CreatedAt time.Time `json:"created_at"`
-	// UpdatedAt - Timestamp when last updated
+	// UpdatedAt - Last update time.
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
@@ -80,33 +97,33 @@ type ProviderDeploymentsAuthConfigsImportsGetOutputAuthConfigAuthMethodOutputSch
 
 // ProviderDeploymentsAuthConfigsImportsGetOutputAuthConfigAuthMethodScopes represents the provider deployments auth configs imports get output auth config auth method scopes type.
 type ProviderDeploymentsAuthConfigsImportsGetOutputAuthConfigAuthMethodScopes struct {
-	// Object - String representing the object's type
+	// Object - String representing the object’s type.
 	Object string `json:"object"`
-	// Id - Unique scope identifier
+	// Id - Unique ID.
 	Id string `json:"id"`
-	// Scope - OAuth scope string
+	// Scope - The scope value sent to the provider.
 	Scope string `json:"scope"`
-	// Name - Display name of the scope
+	// Name - Display name.
 	Name string `json:"name"`
-	// Description - Scope description
+	// Description - Free-text description.
 	Description *string `json:"description,omitempty"`
 }
 
 // ProviderDeploymentsAuthConfigsImportsGetOutputAuthConfigAuthMethod represents the provider deployments auth configs imports get output auth config auth method type.
 type ProviderDeploymentsAuthConfigsImportsGetOutputAuthConfigAuthMethod struct {
-	// Object - String representing the object's type
+	// Object - String representing the object’s type.
 	Object string `json:"object"`
-	// Id - Unique auth method identifier
+	// Id - Unique ID.
 	Id string `json:"id"`
-	// Type - Authentication type
+	// Type - How the user authenticates with the provider.
 	Type string `json:"type"`
-	// Key - Auth method key
+	// Key - Stable key for the auth method.
 	Key string `json:"key"`
-	// Name - Display name
+	// Name - Display name.
 	Name string `json:"name"`
-	// Description - Auth method description
+	// Description - Free-text description.
 	Description *string `json:"description,omitempty"`
-	// Capabilities - Auth method capabilities
+	// Capabilities - What this auth method supports.
 	Capabilities map[string]any                                                                  `json:"capabilities"`
 	InputSchema  *ProviderDeploymentsAuthConfigsImportsGetOutputAuthConfigAuthMethodInputSchema  `json:"input_schema,omitempty"`
 	OutputSchema *ProviderDeploymentsAuthConfigsImportsGetOutputAuthConfigAuthMethodOutputSchema `json:"output_schema,omitempty"`
@@ -114,13 +131,13 @@ type ProviderDeploymentsAuthConfigsImportsGetOutputAuthConfigAuthMethod struct {
 	Scopes *[]ProviderDeploymentsAuthConfigsImportsGetOutputAuthConfigAuthMethodScopes `json:"scopes,omitempty"`
 	// Adapters - Adapter IDs this auth method can be used with
 	Adapters *[]string `json:"adapters,omitempty"`
-	// ProviderId - Provider ID
+	// ProviderId - Provider this auth method belongs to.
 	ProviderId string `json:"provider_id"`
-	// ProviderSpecificationId - Specification ID
+	// ProviderSpecificationId - Specification this auth method belongs to.
 	ProviderSpecificationId string `json:"provider_specification_id"`
-	// CreatedAt - Timestamp when created
+	// CreatedAt - Creation time.
 	CreatedAt time.Time `json:"created_at"`
-	// UpdatedAt - Timestamp when last updated
+	// UpdatedAt - Last update time.
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
@@ -170,44 +187,46 @@ type ProviderDeploymentsAuthConfigsImportsGetOutputAuthConfigAccess struct {
 
 // ProviderDeploymentsAuthConfigsImportsGetOutputAuthConfig represents the provider deployments auth configs imports get output auth config type.
 type ProviderDeploymentsAuthConfigsImportsGetOutputAuthConfig struct {
-	// Object - String representing the object's type
+	// Object - String representing the object’s type.
 	Object string `json:"object"`
-	// Id - Unique auth config identifier
+	// Id - Unique ID.
 	Id string `json:"id"`
-	// Type - Authentication type
+	// Type - How the auth config was created. `oauth_automated` configs are created automatically and cannot be updated.
 	Type string `json:"type"`
-	// Source - Auth config source
+	// Source - Where the auth config was created.
 	Source string `json:"source"`
-	// Status - Auth config status
+	// Status - Archived once the auth config is archived. Archived auth configs stay listable.
 	Status string `json:"status"`
-	// IsDefault - Whether this is the default auth config
+	// IsDefault - Used when a request doesn't name an auth config.
 	IsDefault bool `json:"is_default"`
-	// ProviderId - Provider ID
+	// ProviderId - Provider this auth config belongs to.
 	ProviderId string `json:"provider_id"`
-	// Name - Display name
+	// Name - Display name.
 	Name *string `json:"name,omitempty"`
-	// Description - Description
+	// Description - Free-text description.
 	Description *string `json:"description,omitempty"`
-	// Metadata - Custom key-value pairs for storing additional information
+	// Metadata - Custom data you attach to identify or organize this record.
 	Metadata *map[string]any `json:"metadata,omitempty"`
 	// ToolFilter - Tool filter configuration
-	ToolFilter  ProviderDeploymentsAuthConfigsImportsGetOutputAuthConfigToolFilter   `json:"tool_filter"`
+	ToolFilter ProviderDeploymentsAuthConfigsImportsGetOutputAuthConfigToolFilter `json:"tool_filter"`
+	// Profile - External account the credentials belong to.
+	Profile     ProviderDeploymentsAuthConfigsImportsGetOutputAuthConfigProfile      `json:"profile"`
 	Deployment  *ProviderDeploymentsAuthConfigsImportsGetOutputAuthConfigDeployment  `json:"deployment,omitempty"`
 	Credentials *ProviderDeploymentsAuthConfigsImportsGetOutputAuthConfigCredentials `json:"credentials,omitempty"`
 	AuthMethod  ProviderDeploymentsAuthConfigsImportsGetOutputAuthConfigAuthMethod   `json:"auth_method"`
 	// Access - Resource ownership and access settings.
 	Access ProviderDeploymentsAuthConfigsImportsGetOutputAuthConfigAccess `json:"access"`
-	// CreatedAt - Timestamp when created
+	// CreatedAt - Creation time.
 	CreatedAt time.Time `json:"created_at"`
-	// UpdatedAt - Timestamp when last updated
+	// UpdatedAt - Last update time.
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
 // ProviderDeploymentsAuthConfigsImportsGetOutput represents the provider deployments auth configs imports get output type.
 type ProviderDeploymentsAuthConfigsImportsGetOutput struct {
-	// Object - String representing the object's type
+	// Object - String representing the object’s type.
 	Object string `json:"object"`
-	// Id - Unique auth import identifier
+	// Id - Unique ID.
 	Id string `json:"id"`
 	// Note - Note explaining the import
 	Note string `json:"note"`
@@ -215,20 +234,20 @@ type ProviderDeploymentsAuthConfigsImportsGetOutput struct {
 	Ip *string `json:"ip,omitempty"`
 	// UserAgent - User agent of the import request
 	UserAgent *string `json:"user_agent,omitempty"`
-	// Metadata - Custom key-value pairs for storing additional information
+	// Metadata - Custom data you attach to identify or organize this record.
 	Metadata   *map[string]any                                          `json:"metadata,omitempty"`
 	AuthConfig ProviderDeploymentsAuthConfigsImportsGetOutputAuthConfig `json:"auth_config"`
-	// ProviderId - Provider ID
+	// ProviderId - Provider this import belongs to.
 	ProviderId string `json:"provider_id"`
-	// ProviderDeploymentId - Deployment ID
+	// ProviderDeploymentId - Deployment the imported credentials were used with. `null` when the auth config isn’t tied to a deployment.
 	ProviderDeploymentId *string `json:"provider_deployment_id,omitempty"`
-	// AuthMethodId - Auth method ID
+	// AuthMethodId - Auth method the imported credentials belong to.
 	AuthMethodId string `json:"auth_method_id"`
-	// CredentialsId - Auth credentials ID
+	// CredentialsId - Imported credentials, or `null` when the auth config has none.
 	CredentialsId *string `json:"credentials_id,omitempty"`
-	// CreatedAt - Timestamp when created
+	// CreatedAt - Creation time.
 	CreatedAt time.Time `json:"created_at"`
-	// ExpiresAt - Timestamp when the import expires
+	// ExpiresAt - Always `null`. Imports do not expire.
 	ExpiresAt *time.Time `json:"expires_at,omitempty"`
 }
 

@@ -5,6 +5,33 @@ import (
 	"time"
 )
 
+// MagicMcpEndpointsAddServersOutputMembersMagicMcpServer represents the magic mcp endpoints add servers output members magic mcp server type.
+type MagicMcpEndpointsAddServersOutputMembersMagicMcpServer struct {
+	// Object - String representing the object’s type.
+	Object string `json:"object"`
+	// Id - Unique ID.
+	Id string `json:"id"`
+	// Status - `archived` once the server is deleted.
+	Status string `json:"status"`
+	// Name - Display name.
+	Name *string `json:"name,omitempty"`
+	// Description - Free-text description.
+	Description *string `json:"description,omitempty"`
+}
+
+// MagicMcpEndpointsAddServersOutputMembers represents the magic mcp endpoints add servers output members type.
+type MagicMcpEndpointsAddServersOutputMembers struct {
+	// Object - String representing the object’s type.
+	Object string `json:"object"`
+	// Id - Unique ID.
+	Id string `json:"id"`
+	// Type - What the member routes to. `magic_mcp_server` members route to a magic MCP server.
+	Type           string                                                 `json:"type"`
+	MagicMcpServer MagicMcpEndpointsAddServersOutputMembersMagicMcpServer `json:"magic_mcp_server"`
+	// ToolFilters - Limits which of the member's tools the endpoint exposes. `null` exposes all of them.
+	ToolFilters *any `json:"tool_filters,omitempty"`
+}
+
 // MagicMcpEndpointsAddServersOutputSkillSelection represents one of several possible types.
 // This is a union type - only one set of fields will be populated.
 type MagicMcpEndpointsAddServersOutputSkillSelection struct {
@@ -62,15 +89,26 @@ type MagicMcpEndpointsAddServersOutputAccess struct {
 
 // MagicMcpEndpointsAddServersOutput represents the magic mcp endpoints add servers output type.
 type MagicMcpEndpointsAddServersOutput struct {
-	Object      string           `json:"object"`
-	Id          string           `json:"id"`
-	Status      string           `json:"status"`
-	Slug        string           `json:"slug"`
-	Url         string           `json:"url"`
-	Servers     []map[string]any `json:"servers"`
-	Name        *string          `json:"name,omitempty"`
-	Description *string          `json:"description,omitempty"`
-	Metadata    map[string]any   `json:"metadata"`
+	// Object - String representing the object’s type.
+	Object string `json:"object"`
+	// Id - Unique ID.
+	Id string `json:"id"`
+	// Status - `archived` once you delete the endpoint. Archived endpoints stay listable.
+	Status string `json:"status"`
+	// Slug - URL-safe name, unique within the instance.
+	Slug string `json:"slug"`
+	// Url - Connection URL for the endpoint.
+	Url string `json:"url"`
+	// Members - What the endpoint routes to, in the order they were added.
+	Members []MagicMcpEndpointsAddServersOutputMembers `json:"members"`
+	// Servers - Servers the endpoint routes to. The `magic_mcp_server` entries of `members`.
+	Servers []map[string]any `json:"servers"`
+	// Name - Display name.
+	Name *string `json:"name,omitempty"`
+	// Description - Free-text description.
+	Description *string `json:"description,omitempty"`
+	// Metadata - Custom data you attach to identify or organize this record.
+	Metadata map[string]any `json:"metadata"`
 	// EnableSkillEditing - Whether consumers connecting through this endpoint with a consumer magic MCP token get tools to read and edit the skills they have access to. The tools are hidden while skills are disabled for the instance.
 	EnableSkillEditing bool `json:"enable_skill_editing"`
 	// EnableSkillResources - Whether consumers connecting through this endpoint with a consumer magic MCP token can read the skills they have access to over MCP, as skill:// resources with skills/list and skills/get. Skills are hidden while skills are disabled for the instance.
@@ -78,9 +116,11 @@ type MagicMcpEndpointsAddServersOutput struct {
 	// SkillSelection - Which skills the endpoint exposes, both as skill resources and through the skill editing tools.
 	SkillSelection MagicMcpEndpointsAddServersOutputSkillSelection `json:"skill_selection"`
 	// Access - Resource ownership and access settings.
-	Access    MagicMcpEndpointsAddServersOutputAccess `json:"access"`
-	CreatedAt time.Time                               `json:"created_at"`
-	UpdatedAt time.Time                               `json:"updated_at"`
+	Access MagicMcpEndpointsAddServersOutputAccess `json:"access"`
+	// CreatedAt - Creation time.
+	CreatedAt time.Time `json:"created_at"`
+	// UpdatedAt - Last update time.
+	UpdatedAt time.Time `json:"updated_at"`
 }
 
 // MapMagicMcpEndpointsAddServersOutputFromJSON deserializes JSON data into a MagicMcpEndpointsAddServersOutput.
@@ -99,12 +139,15 @@ func MapMagicMcpEndpointsAddServersOutputToJSON(v *MagicMcpEndpointsAddServersOu
 
 // MagicMcpEndpointsAddServersBodyMagicMcpServers represents the magic mcp endpoints add servers body magic mcp servers type.
 type MagicMcpEndpointsAddServersBodyMagicMcpServers struct {
+	// MagicMcpServerId - Server to route to.
 	MagicMcpServerId string `json:"magic_mcp_server_id"`
-	ToolFilters      *any   `json:"tool_filters,omitempty"`
+	// ToolFilters - Limits which tools the provider can call. Omitted allows all tools.
+	ToolFilters *any `json:"tool_filters,omitempty"`
 }
 
 // MagicMcpEndpointsAddServersBody represents the magic mcp endpoints add servers body type.
 type MagicMcpEndpointsAddServersBody struct {
+	// MagicMcpServers - Servers to add to the endpoint.
 	MagicMcpServers *[]MagicMcpEndpointsAddServersBodyMagicMcpServers `json:"magic_mcp_servers,omitempty"`
 }
 
