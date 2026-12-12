@@ -21,6 +21,8 @@ type ProviderTemplatesCreateOutput struct {
 	Metadata map[string]any `json:"metadata"`
 	// IntegrationId - Integration the template was created from. `null` when it wasn’t created from one.
 	IntegrationId *string `json:"integration_id,omitempty"`
+	// AllowPersonalConnections - When `true`, consumers can connect their own accounts. When `false`, they use the template’s service accounts instead.
+	AllowPersonalConnections bool `json:"allow_personal_connections"`
 	// CreatedAt - Creation time.
 	CreatedAt time.Time `json:"created_at"`
 	// UpdatedAt - Last update time.
@@ -43,11 +45,11 @@ func MapProviderTemplatesCreateOutputToJSON(v *ProviderTemplatesCreateOutput) ([
 
 // ProviderTemplatesCreateBody represents the provider templates create body type.
 type ProviderTemplatesCreateBody struct {
-	// Name - Display name for the provider template.
-	Name string `json:"name"`
-	// Description - Free-text description.
+	// Name - Ignored. The name is read from the integration.
+	Name *string `json:"name,omitempty"`
+	// Description - Ignored. The description is read from the integration.
 	Description *string `json:"description,omitempty"`
-	// Metadata - Custom data to identify or organize the provider template.
+	// Metadata - Ignored. Metadata is read from the integration.
 	Metadata *map[string]any `json:"metadata,omitempty"`
 	// IntegrationId - Integration the template is created from.
 	IntegrationId string `json:"integration_id"`

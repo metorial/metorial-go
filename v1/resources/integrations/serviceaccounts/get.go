@@ -1,0 +1,50 @@
+package serviceaccounts
+
+import (
+	"encoding/json"
+	"time"
+)
+
+// IntegrationsServiceAccountsGetOutput represents the integrations service accounts get output type.
+type IntegrationsServiceAccountsGetOutput struct {
+	// Object - String representing the object’s type.
+	Object string `json:"object"`
+	// Id - Unique ID.
+	Id string `json:"id"`
+	// Status - `archived` once you archive the service account. Consumers can no longer use it.
+	Status string `json:"status"`
+	// Name - Display name. Consumers see it as the account’s label.
+	Name string `json:"name"`
+	// Description - Free-text description.
+	Description *string `json:"description,omitempty"`
+	// Availability - `everyone` lets every consumer with access to the integration use it. `granted` limits it to the consumers and groups it is granted to.
+	Availability string `json:"availability"`
+	// IsDefault - When `true`, consumers use this account unless they connect their own or pick another.
+	IsDefault bool `json:"is_default"`
+	// IntegrationId - Integration the service account connects to.
+	IntegrationId string `json:"integration_id"`
+	// IntegrationInstanceId - Integration instance holding the shared credentials.
+	IntegrationInstanceId string `json:"integration_instance_id"`
+	// CreatedByActorId - Actor that created the service account. `null` when unknown.
+	CreatedByActorId *string `json:"created_by_actor_id,omitempty"`
+	// CreatedAt - Creation time.
+	CreatedAt time.Time `json:"created_at"`
+	// UpdatedAt - Last update time.
+	UpdatedAt time.Time `json:"updated_at"`
+	// ArchivedAt - When this was archived. `null` while active.
+	ArchivedAt *time.Time `json:"archived_at,omitempty"`
+}
+
+// MapIntegrationsServiceAccountsGetOutputFromJSON deserializes JSON data into a IntegrationsServiceAccountsGetOutput.
+func MapIntegrationsServiceAccountsGetOutputFromJSON(data []byte) (*IntegrationsServiceAccountsGetOutput, error) {
+	var v IntegrationsServiceAccountsGetOutput
+	if err := json.Unmarshal(data, &v); err != nil {
+		return nil, err
+	}
+	return &v, nil
+}
+
+// MapIntegrationsServiceAccountsGetOutputToJSON serializes a IntegrationsServiceAccountsGetOutput to JSON.
+func MapIntegrationsServiceAccountsGetOutputToJSON(v *IntegrationsServiceAccountsGetOutput) ([]byte, error) {
+	return json.Marshal(v)
+}

@@ -5,18 +5,32 @@ import (
 	"time"
 )
 
-// MagicMcpEndpointsUpdateOutputMembersMagicMcpServer represents the magic mcp endpoints update output members magic mcp server type.
+// MagicMcpEndpointsUpdateOutputMembersMagicMcpServer - Server the member routes to. `null` unless `type` is `magic_mcp_server`.
 type MagicMcpEndpointsUpdateOutputMembersMagicMcpServer struct {
 	// Object - String representing the object’s type.
 	Object string `json:"object"`
 	// Id - Unique ID.
 	Id string `json:"id"`
-	// Status - `archived` once the server is deleted.
+	// Status - `disabled` while the project doesn’t allow portal users to create their own servers. `archived` once the server is deleted.
 	Status string `json:"status"`
 	// Name - Display name.
 	Name *string `json:"name,omitempty"`
 	// Description - Free-text description.
 	Description *string `json:"description,omitempty"`
+}
+
+// MagicMcpEndpointsUpdateOutputMembersConnectionAccount - Connected account the member routes to. `null` unless `type` is `connection_account`.
+type MagicMcpEndpointsUpdateOutputMembersConnectionAccount struct {
+	// Object - String representing the object’s type.
+	Object string `json:"object"`
+	// Id - Unique ID.
+	Id string `json:"id"`
+	// Type - `personal` accounts were connected by the consumer. `service_account` accounts are shared credentials an admin set up for the connector.
+	Type string `json:"type"`
+	// Status - `needs_reauth` when the credentials stopped working. Tools of the account fail until the consumer reconnects it.
+	Status string `json:"status"`
+	// Label - Name to show for the account. `null` when neither the consumer nor the connected service named it.
+	Label *string `json:"label,omitempty"`
 }
 
 // MagicMcpEndpointsUpdateOutputMembers represents the magic mcp endpoints update output members type.
@@ -25,9 +39,12 @@ type MagicMcpEndpointsUpdateOutputMembers struct {
 	Object string `json:"object"`
 	// Id - Unique ID.
 	Id string `json:"id"`
-	// Type - What the member routes to. `magic_mcp_server` members route to a magic MCP server.
-	Type           string                                             `json:"type"`
-	MagicMcpServer MagicMcpEndpointsUpdateOutputMembersMagicMcpServer `json:"magic_mcp_server"`
+	// Type - What the member routes to. `magic_mcp_server` members route to a magic MCP server, `connection_account` members to one connected account.
+	Type string `json:"type"`
+	// MagicMcpServer - Server the member routes to. `null` unless `type` is `magic_mcp_server`.
+	MagicMcpServer *MagicMcpEndpointsUpdateOutputMembersMagicMcpServer `json:"magic_mcp_server,omitempty"`
+	// ConnectionAccount - Connected account the member routes to. `null` unless `type` is `connection_account`.
+	ConnectionAccount *MagicMcpEndpointsUpdateOutputMembersConnectionAccount `json:"connection_account,omitempty"`
 	// ToolFilters - Limits which of the member's tools the endpoint exposes. `null` exposes all of them.
 	ToolFilters *any `json:"tool_filters,omitempty"`
 }

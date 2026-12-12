@@ -45,7 +45,7 @@ type PortalsAccessDeleteOutputAccessMagicMcpServer struct {
 	Object string `json:"object"`
 	// Id - Unique ID.
 	Id string `json:"id"`
-	// Status - `archived` once the server is deleted.
+	// Status - `disabled` while the project doesn’t allow portal users to create their own servers. `archived` once the server is deleted.
 	Status string `json:"status"`
 	// Name - Display name.
 	Name *string `json:"name,omitempty"`
@@ -142,6 +142,8 @@ type PortalsAccessDeleteOutput struct {
 	Description *string `json:"description,omitempty"`
 	// Readme - Longer guide shown to consumers.
 	Readme *string `json:"readme,omitempty"`
+	// IntegrationId - Integration the rule grants access to. `null` unless the rule is for an integration.
+	IntegrationId *string `json:"integration_id,omitempty"`
 	// Listing - Shared listing this rule was created from, if any.
 	Listing *PortalsAccessDeleteOutputListing `json:"listing,omitempty"`
 	// Access - The integration, skill, or skill set the group can access.
