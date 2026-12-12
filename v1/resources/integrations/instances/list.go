@@ -397,6 +397,8 @@ type IntegrationsInstancesListQuery struct {
 	Status *any `json:"status,omitempty"`
 	// Id - Only return integration instances with one of these IDs.
 	Id *any `json:"id,omitempty"`
+	// Purpose - Only return integration instances with one of these purposes. `all` returns every purpose. Omitted leaves out `service_account` instances, backing instances, and, once portal connections are enabled for the instance, `consumer_connection` instances.
+	Purpose *any `json:"purpose,omitempty"`
 	// IntegrationId - Only return integration instances for one of these integrations.
 	IntegrationId *any `json:"integration_id,omitempty"`
 	// ProviderId - Only return integration instances using one of these providers.

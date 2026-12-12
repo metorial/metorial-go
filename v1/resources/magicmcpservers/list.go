@@ -77,6 +77,31 @@ type MagicMcpServersListOutputItemsProvidersAuthMethodOutputSchema struct {
 	Schema map[string]any `json:"schema"`
 }
 
+// MagicMcpServersListOutputItemsProvidersAuthMethodCredentialsSchema - Schema for additional OAuth app configuration fields. `null` when the auth method does not require credential configuration.
+type MagicMcpServersListOutputItemsProvidersAuthMethodCredentialsSchema struct {
+	Type string `json:"type"`
+	// Schema - JSON Schema defining non-sensitive configuration fields for OAuth app credentials.
+	Schema map[string]any `json:"schema"`
+}
+
+// MagicMcpServersListOutputItemsProvidersAuthMethodInputInheritanceSources represents the magic mcp servers list output items providers auth method input inheritance sources type.
+type MagicMcpServersListOutputItemsProvidersAuthMethodInputInheritanceSources struct {
+	// From - Upstream resource that supplies the inherited values.
+	From string `json:"from"`
+	// Fields - Map from target field key to upstream source field key.
+	Fields map[string]string `json:"fields"`
+	// RequiredSourceFields - Source fields that must be defined for this inheritance source to apply.
+	RequiredSourceFields []string `json:"required_source_fields"`
+}
+
+// MagicMcpServersListOutputItemsProvidersAuthMethodInputInheritance represents the magic mcp servers list output items providers auth method input inheritance type.
+type MagicMcpServersListOutputItemsProvidersAuthMethodInputInheritance struct {
+	// Id - Unique ID.
+	Id string `json:"id"`
+	// Sources - Ordered upstream sources tried from highest to lowest precedence.
+	Sources []MagicMcpServersListOutputItemsProvidersAuthMethodInputInheritanceSources `json:"sources"`
+}
+
 // MagicMcpServersListOutputItemsProvidersAuthMethodScopes represents the magic mcp servers list output items providers auth method scopes type.
 type MagicMcpServersListOutputItemsProvidersAuthMethodScopes struct {
 	// Object - String representing the object’s type.
@@ -109,6 +134,10 @@ type MagicMcpServersListOutputItemsProvidersAuthMethod struct {
 	Capabilities map[string]any                                                 `json:"capabilities"`
 	InputSchema  *MagicMcpServersListOutputItemsProvidersAuthMethodInputSchema  `json:"input_schema,omitempty"`
 	OutputSchema *MagicMcpServersListOutputItemsProvidersAuthMethodOutputSchema `json:"output_schema,omitempty"`
+	// CredentialsSchema - Schema for additional OAuth app configuration fields. `null` when the auth method does not require credential configuration.
+	CredentialsSchema *MagicMcpServersListOutputItemsProvidersAuthMethodCredentialsSchema `json:"credentials_schema,omitempty"`
+	// InputInheritance - Rules describing which auth input fields can be inherited from provider configs or OAuth app credentials.
+	InputInheritance []MagicMcpServersListOutputItemsProvidersAuthMethodInputInheritance `json:"input_inheritance"`
 	// Scopes - Available OAuth scopes
 	Scopes *[]MagicMcpServersListOutputItemsProvidersAuthMethodScopes `json:"scopes,omitempty"`
 	// Adapters - Adapter IDs this auth method can be used with
@@ -149,6 +178,12 @@ type MagicMcpServersListOutputItemsProvidersAuthCredentials struct {
 	Scopes *[]string `json:"scopes,omitempty"`
 	// ProviderId - Provider these credentials belong to.
 	ProviderId string `json:"provider_id"`
+	// ProviderAuthMethodId - Authentication method these credentials are linked to. `null` for legacy credentials without a linked method.
+	ProviderAuthMethodId *string `json:"provider_auth_method_id,omitempty"`
+	// AuthMethodKey - Stable key of the linked authentication method. `null` when no method is linked.
+	AuthMethodKey *string `json:"auth_method_key,omitempty"`
+	// Config - Non-sensitive OAuth app configuration values stored on these credentials. `null` when none are configured.
+	Config *map[string]any `json:"config,omitempty"`
 	// CreatedAt - Creation time.
 	CreatedAt time.Time `json:"created_at"`
 	// UpdatedAt - Last update time.
@@ -283,7 +318,7 @@ type MagicMcpServersListOutputItems struct {
 	Object string `json:"object"`
 	// Id - Unique ID.
 	Id string `json:"id"`
-	// Status - `archived` once you delete the server. Archived servers stay listable.
+	// Status - `disabled` while the project doesn’t allow portal users to create their own servers; its URL rejects requests until the setting is turned on again. `archived` once you delete the server. Archived servers stay listable.
 	Status string `json:"status"`
 	// Source - How this Magic MCP server was created or configured
 	Source string `json:"source"`
@@ -293,6 +328,8 @@ type MagicMcpServersListOutputItems struct {
 	Endpoints []MagicMcpServersListOutputItemsEndpoints `json:"endpoints"`
 	// ProviderTemplateId - Provider template the server is built from, if any.
 	ProviderTemplateId *string `json:"provider_template_id,omitempty"`
+	// IntegrationId - Integration the server is built from. `null` for servers configured provider by provider.
+	IntegrationId *string `json:"integration_id,omitempty"`
 	// Providers - Providers the server connects through.
 	Providers []MagicMcpServersListOutputItemsProviders `json:"providers"`
 	// Name - Display name.

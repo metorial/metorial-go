@@ -49,6 +49,8 @@ type ProviderDeploymentsAuthCredentialsEndpointListParams struct {
 type ProviderDeploymentsAuthCredentialsEndpointCreateBody struct {
 	// ProviderId - Provider to create credentials for.
 	ProviderId string `json:"provider_id"`
+	// ProviderAuthMethodId - OAuth authentication method to link these credentials to. Auto-selected when the provider has a single OAuth method; required when the provider has multiple.
+	ProviderAuthMethodId *string `json:"provider_auth_method_id,omitempty"`
 	// Name - Display name.
 	Name *string `json:"name,omitempty"`
 	// Description - Free-text description.
@@ -73,6 +75,8 @@ type ProviderDeploymentsAuthCredentialsEndpointUpdateBody struct {
 	ClientSecret *string `json:"client_secret,omitempty"`
 	// Scopes - OAuth scopes to request.
 	Scopes *[]string `json:"scopes,omitempty"`
+	// CredentialsConfig - Non-sensitive OAuth app configuration values. Updating these asynchronously propagates inherited values to downstream provider configs and auth configs.
+	CredentialsConfig *map[string]any `json:"credentials_config,omitempty"`
 }
 
 // List returns a paginated list of provider auth credentials.

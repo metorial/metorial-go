@@ -33,6 +33,8 @@ type PortalsAccessEndpointListParams struct {
 	ConsumerGroupId *any `json:"consumer_group_id,omitempty"`
 	// ProviderTemplateId - Only return rules for these provider templates.
 	ProviderTemplateId *any `json:"provider_template_id,omitempty"`
+	// IntegrationId - Only return rules for these integrations.
+	IntegrationId *any `json:"integration_id,omitempty"`
 	// MagicMcpServerId - Only return rules for these magic MCP servers.
 	MagicMcpServerId *any `json:"magic_mcp_server_id,omitempty"`
 	// SkillId - Only return rules for these skills.

@@ -77,6 +77,31 @@ type MagicMcpSessionsGetOutputMagicMcpServerProvidersAuthMethodOutputSchema stru
 	Schema map[string]any `json:"schema"`
 }
 
+// MagicMcpSessionsGetOutputMagicMcpServerProvidersAuthMethodCredentialsSchema - Schema for additional OAuth app configuration fields. `null` when the auth method does not require credential configuration.
+type MagicMcpSessionsGetOutputMagicMcpServerProvidersAuthMethodCredentialsSchema struct {
+	Type string `json:"type"`
+	// Schema - JSON Schema defining non-sensitive configuration fields for OAuth app credentials.
+	Schema map[string]any `json:"schema"`
+}
+
+// MagicMcpSessionsGetOutputMagicMcpServerProvidersAuthMethodInputInheritanceSources represents the magic mcp sessions get output magic mcp server providers auth method input inheritance sources type.
+type MagicMcpSessionsGetOutputMagicMcpServerProvidersAuthMethodInputInheritanceSources struct {
+	// From - Upstream resource that supplies the inherited values.
+	From string `json:"from"`
+	// Fields - Map from target field key to upstream source field key.
+	Fields map[string]string `json:"fields"`
+	// RequiredSourceFields - Source fields that must be defined for this inheritance source to apply.
+	RequiredSourceFields []string `json:"required_source_fields"`
+}
+
+// MagicMcpSessionsGetOutputMagicMcpServerProvidersAuthMethodInputInheritance represents the magic mcp sessions get output magic mcp server providers auth method input inheritance type.
+type MagicMcpSessionsGetOutputMagicMcpServerProvidersAuthMethodInputInheritance struct {
+	// Id - Unique ID.
+	Id string `json:"id"`
+	// Sources - Ordered upstream sources tried from highest to lowest precedence.
+	Sources []MagicMcpSessionsGetOutputMagicMcpServerProvidersAuthMethodInputInheritanceSources `json:"sources"`
+}
+
 // MagicMcpSessionsGetOutputMagicMcpServerProvidersAuthMethodScopes represents the magic mcp sessions get output magic mcp server providers auth method scopes type.
 type MagicMcpSessionsGetOutputMagicMcpServerProvidersAuthMethodScopes struct {
 	// Object - String representing the object’s type.
@@ -109,6 +134,10 @@ type MagicMcpSessionsGetOutputMagicMcpServerProvidersAuthMethod struct {
 	Capabilities map[string]any                                                          `json:"capabilities"`
 	InputSchema  *MagicMcpSessionsGetOutputMagicMcpServerProvidersAuthMethodInputSchema  `json:"input_schema,omitempty"`
 	OutputSchema *MagicMcpSessionsGetOutputMagicMcpServerProvidersAuthMethodOutputSchema `json:"output_schema,omitempty"`
+	// CredentialsSchema - Schema for additional OAuth app configuration fields. `null` when the auth method does not require credential configuration.
+	CredentialsSchema *MagicMcpSessionsGetOutputMagicMcpServerProvidersAuthMethodCredentialsSchema `json:"credentials_schema,omitempty"`
+	// InputInheritance - Rules describing which auth input fields can be inherited from provider configs or OAuth app credentials.
+	InputInheritance []MagicMcpSessionsGetOutputMagicMcpServerProvidersAuthMethodInputInheritance `json:"input_inheritance"`
 	// Scopes - Available OAuth scopes
 	Scopes *[]MagicMcpSessionsGetOutputMagicMcpServerProvidersAuthMethodScopes `json:"scopes,omitempty"`
 	// Adapters - Adapter IDs this auth method can be used with
@@ -149,6 +178,12 @@ type MagicMcpSessionsGetOutputMagicMcpServerProvidersAuthCredentials struct {
 	Scopes *[]string `json:"scopes,omitempty"`
 	// ProviderId - Provider these credentials belong to.
 	ProviderId string `json:"provider_id"`
+	// ProviderAuthMethodId - Authentication method these credentials are linked to. `null` for legacy credentials without a linked method.
+	ProviderAuthMethodId *string `json:"provider_auth_method_id,omitempty"`
+	// AuthMethodKey - Stable key of the linked authentication method. `null` when no method is linked.
+	AuthMethodKey *string `json:"auth_method_key,omitempty"`
+	// Config - Non-sensitive OAuth app configuration values stored on these credentials. `null` when none are configured.
+	Config *map[string]any `json:"config,omitempty"`
 	// CreatedAt - Creation time.
 	CreatedAt time.Time `json:"created_at"`
 	// UpdatedAt - Last update time.
@@ -283,7 +318,7 @@ type MagicMcpSessionsGetOutputMagicMcpServer struct {
 	Object string `json:"object"`
 	// Id - Unique ID.
 	Id string `json:"id"`
-	// Status - `archived` once you delete the server. Archived servers stay listable.
+	// Status - `disabled` while the project doesn’t allow portal users to create their own servers; its URL rejects requests until the setting is turned on again. `archived` once you delete the server. Archived servers stay listable.
 	Status string `json:"status"`
 	// Source - How this Magic MCP server was created or configured
 	Source string `json:"source"`
@@ -293,6 +328,8 @@ type MagicMcpSessionsGetOutputMagicMcpServer struct {
 	Endpoints []MagicMcpSessionsGetOutputMagicMcpServerEndpoints `json:"endpoints"`
 	// ProviderTemplateId - Provider template the server is built from, if any.
 	ProviderTemplateId *string `json:"provider_template_id,omitempty"`
+	// IntegrationId - Integration the server is built from. `null` for servers configured provider by provider.
+	IntegrationId *string `json:"integration_id,omitempty"`
 	// Providers - Providers the server connects through.
 	Providers []MagicMcpSessionsGetOutputMagicMcpServerProviders `json:"providers"`
 	// Name - Display name.
@@ -309,18 +346,32 @@ type MagicMcpSessionsGetOutputMagicMcpServer struct {
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
-// MagicMcpSessionsGetOutputMagicMcpEndpointMembersMagicMcpServer represents the magic mcp sessions get output magic mcp endpoint members magic mcp server type.
+// MagicMcpSessionsGetOutputMagicMcpEndpointMembersMagicMcpServer - Server the member routes to. `null` unless `type` is `magic_mcp_server`.
 type MagicMcpSessionsGetOutputMagicMcpEndpointMembersMagicMcpServer struct {
 	// Object - String representing the object’s type.
 	Object string `json:"object"`
 	// Id - Unique ID.
 	Id string `json:"id"`
-	// Status - `archived` once the server is deleted.
+	// Status - `disabled` while the project doesn’t allow portal users to create their own servers. `archived` once the server is deleted.
 	Status string `json:"status"`
 	// Name - Display name.
 	Name *string `json:"name,omitempty"`
 	// Description - Free-text description.
 	Description *string `json:"description,omitempty"`
+}
+
+// MagicMcpSessionsGetOutputMagicMcpEndpointMembersConnectionAccount - Connected account the member routes to. `null` unless `type` is `connection_account`.
+type MagicMcpSessionsGetOutputMagicMcpEndpointMembersConnectionAccount struct {
+	// Object - String representing the object’s type.
+	Object string `json:"object"`
+	// Id - Unique ID.
+	Id string `json:"id"`
+	// Type - `personal` accounts were connected by the consumer. `service_account` accounts are shared credentials an admin set up for the connector.
+	Type string `json:"type"`
+	// Status - `needs_reauth` when the credentials stopped working. Tools of the account fail until the consumer reconnects it.
+	Status string `json:"status"`
+	// Label - Name to show for the account. `null` when neither the consumer nor the connected service named it.
+	Label *string `json:"label,omitempty"`
 }
 
 // MagicMcpSessionsGetOutputMagicMcpEndpointMembers represents the magic mcp sessions get output magic mcp endpoint members type.
@@ -329,9 +380,12 @@ type MagicMcpSessionsGetOutputMagicMcpEndpointMembers struct {
 	Object string `json:"object"`
 	// Id - Unique ID.
 	Id string `json:"id"`
-	// Type - What the member routes to. `magic_mcp_server` members route to a magic MCP server.
-	Type           string                                                         `json:"type"`
-	MagicMcpServer MagicMcpSessionsGetOutputMagicMcpEndpointMembersMagicMcpServer `json:"magic_mcp_server"`
+	// Type - What the member routes to. `magic_mcp_server` members route to a magic MCP server, `connection_account` members to one connected account.
+	Type string `json:"type"`
+	// MagicMcpServer - Server the member routes to. `null` unless `type` is `magic_mcp_server`.
+	MagicMcpServer *MagicMcpSessionsGetOutputMagicMcpEndpointMembersMagicMcpServer `json:"magic_mcp_server,omitempty"`
+	// ConnectionAccount - Connected account the member routes to. `null` unless `type` is `connection_account`.
+	ConnectionAccount *MagicMcpSessionsGetOutputMagicMcpEndpointMembersConnectionAccount `json:"connection_account,omitempty"`
 	// ToolFilters - Limits which of the member's tools the endpoint exposes. `null` exposes all of them.
 	ToolFilters *any `json:"tool_filters,omitempty"`
 }

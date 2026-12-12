@@ -145,7 +145,13 @@ type ProviderDeploymentsConfigsCreateOutput struct {
 	// ProviderId - Provider this config belongs to.
 	ProviderId string `json:"provider_id"`
 	// SpecificationId - Specification this config follows.
-	SpecificationId string                                            `json:"specification_id"`
+	SpecificationId string `json:"specification_id"`
+	// Values - Non-sensitive configuration values. Always `null` for encrypted provider configs.
+	Values *map[string]any `json:"values,omitempty"`
+	// InheritedFromCredentialsId - OAuth credentials from which this config inherits values. `null` when no fields are inherited.
+	InheritedFromCredentialsId *string `json:"inherited_from_credentials_id,omitempty"`
+	// InheritedFields - Map of config fields currently inherited from an upstream resource. `null` when no fields are inherited.
+	InheritedFields *map[string]map[string]any                        `json:"inherited_fields,omitempty"`
 	Deployment      *ProviderDeploymentsConfigsCreateOutputDeployment `json:"deployment,omitempty"`
 	FromVault       *ProviderDeploymentsConfigsCreateOutputFromVault  `json:"from_vault,omitempty"`
 	// Access - Resource ownership and access settings.
@@ -176,6 +182,8 @@ type ProviderDeploymentsConfigsCreateBody struct {
 	ProviderId string `json:"provider_id"`
 	// ProviderDeploymentId - Deployment the config is locked to.
 	ProviderDeploymentId *string `json:"provider_deployment_id,omitempty"`
+	// ProviderAuthCredentialsId - OAuth credentials from which matching configuration fields are inherited when omitted from `value`.
+	ProviderAuthCredentialsId *string `json:"provider_auth_credentials_id,omitempty"`
 	// Name - Display name.
 	Name *string `json:"name,omitempty"`
 	// Description - Free-text description.

@@ -73,7 +73,7 @@ type AiGatewayExportsEndpointListParams struct {
 	Id *any `json:"id,omitempty"`
 }
 
-// Create creates an export and starts writing its file. Poll the export until it is `completed`, then create a file link for its file to download it. Log exports need access to inference logs. At most 3 exports per instance can be in progress.
+// Create creates an export and starts writing its file. Poll the export until it is `completed`, then create a download link for it. Log exports need access to inference logs. At most 3 exports per instance can be in progress.
 func (e *AiGatewayExportsEndpoint) Create(instanceId string, body *AiGatewayExportsEndpointCreateBody) (*exports.AiGatewayExportsCreateOutput, error) {
 	req := &endpoint.Request{
 		Path: []string{"instances", instanceId, "ai-gateway", "exports"},
@@ -110,6 +110,18 @@ func (e *AiGatewayExportsEndpoint) Get(instanceId string, exportId string) (*exp
 	}
 	var result exports.AiGatewayExportsGetOutput
 	if err := e.client.Get(req, &result); err != nil {
+		return nil, err
+	}
+	return &result, nil
+}
+
+// CreateDownloadLink creates a file link that downloads a `completed` export and expires after 1 hour. Log exports need access to inference logs. Each call creates a new link.
+func (e *AiGatewayExportsEndpoint) CreateDownloadLink(instanceId string, exportId string) (*exports.AiGatewayExportsCreateDownloadLinkOutput, error) {
+	req := &endpoint.Request{
+		Path: []string{"instances", instanceId, "ai-gateway", "exports", exportId, "download-link"},
+	}
+	var result exports.AiGatewayExportsCreateDownloadLinkOutput
+	if err := e.client.Post(req, &result); err != nil {
 		return nil, err
 	}
 	return &result, nil

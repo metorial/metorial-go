@@ -31,6 +31,12 @@ type ProviderDeploymentsAuthCredentialsCreateOutput struct {
 	Scopes *[]string `json:"scopes,omitempty"`
 	// ProviderId - Provider these credentials belong to.
 	ProviderId string `json:"provider_id"`
+	// ProviderAuthMethodId - Authentication method these credentials are linked to. `null` for legacy credentials without a linked method.
+	ProviderAuthMethodId *string `json:"provider_auth_method_id,omitempty"`
+	// AuthMethodKey - Stable key of the linked authentication method. `null` when no method is linked.
+	AuthMethodKey *string `json:"auth_method_key,omitempty"`
+	// Config - Non-sensitive OAuth app configuration values stored on these credentials. `null` when none are configured.
+	Config *map[string]any `json:"config,omitempty"`
 	// CreatedAt - Creation time.
 	CreatedAt time.Time `json:"created_at"`
 	// UpdatedAt - Last update time.
@@ -59,14 +65,18 @@ type ProviderDeploymentsAuthCredentialsCreateBodyConfig struct {
 	ClientId string `json:"client_id"`
 	// ClientSecret - Client secret of your OAuth app.
 	ClientSecret string `json:"client_secret"`
-	// Scopes - OAuth scopes to request
+	// Scopes - OAuth scopes to request.
 	Scopes []string `json:"scopes"`
+	// CredentialsConfig - Non-sensitive OAuth app configuration values defined by the auth method credentials schema.
+	CredentialsConfig *map[string]any `json:"credentials_config,omitempty"`
 }
 
 // ProviderDeploymentsAuthCredentialsCreateBody represents the provider deployments auth credentials create body type.
 type ProviderDeploymentsAuthCredentialsCreateBody struct {
 	// ProviderId - Provider to create credentials for.
 	ProviderId string `json:"provider_id"`
+	// ProviderAuthMethodId - OAuth authentication method to link these credentials to. Auto-selected when the provider has a single OAuth method; required when the provider has multiple.
+	ProviderAuthMethodId *string `json:"provider_auth_method_id,omitempty"`
 	// Name - Display name.
 	Name *string `json:"name,omitempty"`
 	// Description - Free-text description.

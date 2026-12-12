@@ -31,6 +31,12 @@ type ProviderDeploymentsAuthCredentialsUpdateOutput struct {
 	Scopes *[]string `json:"scopes,omitempty"`
 	// ProviderId - Provider these credentials belong to.
 	ProviderId string `json:"provider_id"`
+	// ProviderAuthMethodId - Authentication method these credentials are linked to. `null` for legacy credentials without a linked method.
+	ProviderAuthMethodId *string `json:"provider_auth_method_id,omitempty"`
+	// AuthMethodKey - Stable key of the linked authentication method. `null` when no method is linked.
+	AuthMethodKey *string `json:"auth_method_key,omitempty"`
+	// Config - Non-sensitive OAuth app configuration values stored on these credentials. `null` when none are configured.
+	Config *map[string]any `json:"config,omitempty"`
 	// CreatedAt - Creation time.
 	CreatedAt time.Time `json:"created_at"`
 	// UpdatedAt - Last update time.
@@ -65,6 +71,8 @@ type ProviderDeploymentsAuthCredentialsUpdateBody struct {
 	ClientSecret *string `json:"client_secret,omitempty"`
 	// Scopes - OAuth scopes to request.
 	Scopes *[]string `json:"scopes,omitempty"`
+	// CredentialsConfig - Non-sensitive OAuth app configuration values. Updating these asynchronously propagates inherited values to downstream provider configs and auth configs.
+	CredentialsConfig *map[string]any `json:"credentials_config,omitempty"`
 }
 
 // MapProviderDeploymentsAuthCredentialsUpdateBodyFromJSON deserializes JSON data into a ProviderDeploymentsAuthCredentialsUpdateBody.

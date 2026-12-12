@@ -77,6 +77,10 @@ type ProviderDeploymentsAuthConfigsEndpointCreateBody struct {
 	ProviderAuthMethodId string `json:"provider_auth_method_id"`
 	// ProviderDeploymentId - The provider deployment this auth config is associated with (if applicable)
 	ProviderDeploymentId *string `json:"provider_deployment_id,omitempty"`
+	// ProviderConfigId - Provider config from which matching auth input fields are inherited when omitted from `value`.
+	ProviderConfigId *string `json:"provider_config_id,omitempty"`
+	// ProviderAuthCredentialsId - OAuth credentials from which matching auth input fields are inherited when omitted from `value`.
+	ProviderAuthCredentialsId *string `json:"provider_auth_credentials_id,omitempty"`
 	// Value - Authentication config payload
 	Value map[string]any `json:"value"`
 }
@@ -122,7 +126,7 @@ func (e *ProviderDeploymentsAuthConfigsEndpoint) Get(providerAuthConfigId string
 	return &result, nil
 }
 
-// Create creates a provider auth config.
+// Create creates a provider auth config. Supplying an OAuth or access token requires the project to enable auth config imports.
 func (e *ProviderDeploymentsAuthConfigsEndpoint) Create(body *ProviderDeploymentsAuthConfigsEndpointCreateBody) (*authconfigs.ProviderDeploymentsAuthConfigsCreateOutput, error) {
 	req := &endpoint.Request{
 		Path: []string{"provider-auth-configs"},
