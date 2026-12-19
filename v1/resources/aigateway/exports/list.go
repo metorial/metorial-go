@@ -117,7 +117,7 @@ type AiGatewayExportsListOutputItemsFileCreatedBy struct {
 	ConsumerProfile *map[string]any `json:"consumer_profile,omitempty"`
 }
 
-// AiGatewayExportsListOutputItemsFile - File the export is written to. Create a file link for it to download the export once it is `completed`. The file expires with the export. `null` if the file was deleted.
+// AiGatewayExportsListOutputItemsFile - File the export is written to. Once the export is `completed`, create an export download link to download it. The file expires with the export. `null` if the file was deleted.
 type AiGatewayExportsListOutputItemsFile struct {
 	// Object - String representing the object’s type.
 	Object string `json:"object"`
@@ -183,7 +183,7 @@ type AiGatewayExportsListOutputItems struct {
 	Truncated bool `json:"truncated"`
 	// Error - Why the export failed. `null` unless `failed`.
 	Error *string `json:"error,omitempty"`
-	// File - File the export is written to. Create a file link for it to download the export once it is `completed`. The file expires with the export. `null` if the file was deleted.
+	// File - File the export is written to. Once the export is `completed`, create an export download link to download it. The file expires with the export. `null` if the file was deleted.
 	File *AiGatewayExportsListOutputItemsFile `json:"file,omitempty"`
 	// CreatedBy - Who created the export
 	CreatedBy AiGatewayExportsListOutputItemsCreatedBy `json:"created_by"`

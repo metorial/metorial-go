@@ -39,11 +39,11 @@ type ProviderTemplatesEndpointListParams struct {
 
 // ProviderTemplatesEndpointCreateBody contains the request body for Create.
 type ProviderTemplatesEndpointCreateBody struct {
-	// Name - Display name for the provider template.
-	Name string `json:"name"`
-	// Description - Free-text description.
+	// Name - Ignored. The name is read from the integration.
+	Name *string `json:"name,omitempty"`
+	// Description - Ignored. The description is read from the integration.
 	Description *string `json:"description,omitempty"`
-	// Metadata - Custom data to identify or organize the provider template.
+	// Metadata - Ignored. Metadata is read from the integration.
 	Metadata *map[string]any `json:"metadata,omitempty"`
 	// IntegrationId - Integration the template is created from.
 	IntegrationId string `json:"integration_id"`
@@ -51,12 +51,14 @@ type ProviderTemplatesEndpointCreateBody struct {
 
 // ProviderTemplatesEndpointUpdateBody contains the request body for Update.
 type ProviderTemplatesEndpointUpdateBody struct {
-	// Name - Display name for the provider template.
+	// Name - Display name. Changes the name of the integration.
 	Name *string `json:"name,omitempty"`
-	// Description - Free-text description.
+	// Description - Free-text description. Changes the description of the integration.
 	Description *string `json:"description,omitempty"`
-	// Metadata - Custom data to identify or organize the provider template. Replaces existing metadata.
+	// Metadata - Custom data to identify or organize the record. Replaces the metadata of the integration.
 	Metadata *map[string]any `json:"metadata,omitempty"`
+	// AllowPersonalConnections - When `false`, consumers can no longer connect their own accounts and use the default service account instead. Requires a default service account. Existing personal accounts keep working.
+	AllowPersonalConnections *bool `json:"allow_personal_connections,omitempty"`
 }
 
 // List returns a paginated list of provider templates.
@@ -88,7 +90,7 @@ func (e *ProviderTemplatesEndpoint) Get(instanceId string, providerTemplateId st
 	return &result, nil
 }
 
-// Create creates a provider template from an existing integration.
+// Create deprecated. Returns the provider template for an integration, creating it or reactivating an archived one. Name, description and metadata come from the integration.
 func (e *ProviderTemplatesEndpoint) Create(instanceId string, body *ProviderTemplatesEndpointCreateBody) (*providertemplates.ProviderTemplatesCreateOutput, error) {
 	req := &endpoint.Request{
 		Path: []string{"instances", instanceId, "provider-templates"},

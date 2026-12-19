@@ -21,6 +21,8 @@ type ProviderTemplatesUpdateOutput struct {
 	Metadata map[string]any `json:"metadata"`
 	// IntegrationId - Integration the template was created from. `null` when it wasn’t created from one.
 	IntegrationId *string `json:"integration_id,omitempty"`
+	// AllowPersonalConnections - When `true`, consumers can connect their own accounts. When `false`, they use the template’s service accounts instead.
+	AllowPersonalConnections bool `json:"allow_personal_connections"`
 	// CreatedAt - Creation time.
 	CreatedAt time.Time `json:"created_at"`
 	// UpdatedAt - Last update time.
@@ -43,12 +45,14 @@ func MapProviderTemplatesUpdateOutputToJSON(v *ProviderTemplatesUpdateOutput) ([
 
 // ProviderTemplatesUpdateBody represents the provider templates update body type.
 type ProviderTemplatesUpdateBody struct {
-	// Name - Display name for the provider template.
+	// Name - Display name. Changes the name of the integration.
 	Name *string `json:"name,omitempty"`
-	// Description - Free-text description.
+	// Description - Free-text description. Changes the description of the integration.
 	Description *string `json:"description,omitempty"`
-	// Metadata - Custom data to identify or organize the provider template. Replaces existing metadata.
+	// Metadata - Custom data to identify or organize the record. Replaces the metadata of the integration.
 	Metadata *map[string]any `json:"metadata,omitempty"`
+	// AllowPersonalConnections - When `false`, consumers can no longer connect their own accounts and use the default service account instead. Requires a default service account. Existing personal accounts keep working.
+	AllowPersonalConnections *bool `json:"allow_personal_connections,omitempty"`
 }
 
 // MapProviderTemplatesUpdateBodyFromJSON deserializes JSON data into a ProviderTemplatesUpdateBody.

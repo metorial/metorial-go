@@ -343,13 +343,12 @@ type CustomProvidersVersionsCreateBodyFromFiles struct {
 	Encoding *string `json:"encoding,omitempty"`
 }
 
-// CustomProvidersVersionsCreateBodyFromRuntime represents one of several possible types.
-// This is a union type - only one set of fields will be populated.
+// CustomProvidersVersionsCreateBodyFromRuntime - Runtime the function runs on.
 type CustomProvidersVersionsCreateBodyFromRuntime struct {
-	// Identifier - Python runtime.
-	Identifier *string `json:"identifier,omitempty"`
-	// Version - Python version.
-	Version *string `json:"version,omitempty"`
+	// Identifier - Node.js runtime.
+	Identifier string `json:"identifier"`
+	// Version - Node.js version.
+	Version string `json:"version"`
 }
 
 // CustomProvidersVersionsCreateBodyFromRepository represents one of several possible types.
