@@ -45,7 +45,7 @@ type PortalsAccessCreateOutputAccessMagicMcpServer struct {
 	Object string `json:"object"`
 	// Id - Unique ID.
 	Id string `json:"id"`
-	// Status - `archived` once the server is deleted.
+	// Status - `disabled` while the project doesn’t allow portal users to create their own servers. `archived` once the server is deleted.
 	Status string `json:"status"`
 	// Name - Display name.
 	Name *string `json:"name,omitempty"`
@@ -142,6 +142,8 @@ type PortalsAccessCreateOutput struct {
 	Description *string `json:"description,omitempty"`
 	// Readme - Longer guide shown to consumers.
 	Readme *string `json:"readme,omitempty"`
+	// IntegrationId - Integration the rule grants access to. `null` unless the rule is for an integration.
+	IntegrationId *string `json:"integration_id,omitempty"`
 	// Listing - Shared listing this rule was created from, if any.
 	Listing *PortalsAccessCreateOutputListing `json:"listing,omitempty"`
 	// Access - The integration, skill, or skill set the group can access.
@@ -173,6 +175,8 @@ type PortalsAccessCreateBodyAccess struct {
 	Type *string `json:"type,omitempty"`
 	// ProviderTemplateId - Provider template the rule grants access to.
 	ProviderTemplateId *string `json:"provider_template_id,omitempty"`
+	// IntegrationId - Integration the rule grants access to.
+	IntegrationId *string `json:"integration_id,omitempty"`
 	// MagicMcpServerId - Magic MCP server the rule grants access to.
 	MagicMcpServerId *string `json:"magic_mcp_server_id,omitempty"`
 	// SkillId - Skill the rule grants access to.

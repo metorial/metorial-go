@@ -102,7 +102,7 @@ func (e *ProviderDeploymentsAuthConfigsImportsEndpoint) Get(providerAuthImportId
 	return &result, nil
 }
 
-// Create imports existing authentication credentials into Metorial.
+// Create imports existing authentication credentials into Metorial. The project must explicitly enable auth config imports.
 func (e *ProviderDeploymentsAuthConfigsImportsEndpoint) Create(body *ProviderDeploymentsAuthConfigsImportsEndpointCreateBody) (*imports.ProviderDeploymentsAuthConfigsImportsCreateOutput, error) {
 	req := &endpoint.Request{
 		Path: []string{"provider-auth-config-imports"},

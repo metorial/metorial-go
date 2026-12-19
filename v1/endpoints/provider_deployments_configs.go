@@ -67,6 +67,8 @@ type ProviderDeploymentsConfigsEndpointCreateBody struct {
 	ProviderId string `json:"provider_id"`
 	// ProviderDeploymentId - Deployment the config is locked to.
 	ProviderDeploymentId *string `json:"provider_deployment_id,omitempty"`
+	// ProviderAuthCredentialsId - OAuth credentials from which matching configuration fields are inherited when omitted from `value`.
+	ProviderAuthCredentialsId *string `json:"provider_auth_credentials_id,omitempty"`
 	// Name - Display name.
 	Name *string `json:"name,omitempty"`
 	// Description - Free-text description.
@@ -91,6 +93,10 @@ type ProviderDeploymentsConfigsEndpointUpdateBody struct {
 	Metadata *map[string]any `json:"metadata,omitempty"`
 	// ToolFilters - Limits which tools the provider can call. Omitted allows all tools.
 	ToolFilters *any `json:"tool_filters,omitempty"`
+	// Value - Replacement configuration values for plain-visibility configs. Rejected for encrypted configs. Updating values asynchronously propagates inherited fields to downstream auth configs.
+	Value *map[string]any `json:"value,omitempty"`
+	// DetachInheritedFields - Field keys to stop inheriting from upstream OAuth credentials while keeping their current values.
+	DetachInheritedFields *[]string `json:"detach_inherited_fields,omitempty"`
 }
 
 // ProviderDeploymentsConfigsEndpointGetConfigSchemaParams contains optional query parameters for GetConfigSchema.

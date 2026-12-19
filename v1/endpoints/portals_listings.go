@@ -33,6 +33,8 @@ type PortalsListingsEndpointListParams struct {
 	ConsumerSurfaceProviderGroupId *any `json:"consumer_surface_provider_group_id,omitempty"`
 	// ProviderTemplateId - Only return listings for these provider templates.
 	ProviderTemplateId *any `json:"provider_template_id,omitempty"`
+	// IntegrationId - Only return listings for these integrations.
+	IntegrationId *any `json:"integration_id,omitempty"`
 	// MagicMcpServerId - Only return listings for these magic MCP servers.
 	MagicMcpServerId *any `json:"magic_mcp_server_id,omitempty"`
 	// SkillId - Only return listings for these skills.

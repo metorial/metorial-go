@@ -14,7 +14,7 @@ type AiGatewayVirtualModelsValidateOutputErrors struct {
 
 // AiGatewayVirtualModelsValidateOutputWarnings represents the ai gateway virtual models validate output warnings type.
 type AiGatewayVirtualModelsValidateOutputWarnings struct {
-	// Code - `slug_shadows_model`: the slug also names a catalog model, which requests for it can no longer reach. `model_unavailable`: the instance cannot route to the model yet, e.g. because no provider connection serves it.
+	// Code - `slug_shadows_model`: the slug also names a catalog model, which requests for it can no longer reach. `model_unavailable`: the instance cannot route to the model yet, e.g. because no provider connection serves it. `decision_unavailable`: no connection can run the decision model, so requests follow the decision's `onError` setting.
 	Code string `json:"code"`
 	// Message - Human-readable description of the warning.
 	Message string `json:"message"`

@@ -57,6 +57,14 @@ type AiGatewayInferenceLogsDeleteOutputVirtualModelSkippedTargets struct {
 	Reason string `json:"reason"`
 }
 
+// AiGatewayInferenceLogsDeleteOutputVirtualModelDecisionConnection - The provider connection the decision ran over. Null when it ran on the Metorial provider or failed before a connection was chosen.
+type AiGatewayInferenceLogsDeleteOutputVirtualModelDecisionConnection struct {
+	// Id - The ID of the provider connection the decision ran over
+	Id string `json:"id"`
+	// Scope - pinned if the virtual model names the connection, instance_default if it is the instance's default connection for the decision model's provider
+	Scope string `json:"scope"`
+}
+
 // AiGatewayInferenceLogsDeleteOutputVirtualModelDecisionError - Why the decision failed
 type AiGatewayInferenceLogsDeleteOutputVirtualModelDecisionError struct {
 	// Code - A machine-readable error code
@@ -71,6 +79,8 @@ type AiGatewayInferenceLogsDeleteOutputVirtualModelDecision struct {
 	Model string `json:"model"`
 	// Source - customer if the decision ran over your provider connection, platform for the Metorial provider
 	Source *string `json:"source,omitempty"`
+	// Connection - The provider connection the decision ran over. Null when it ran on the Metorial provider or failed before a connection was chosen.
+	Connection *AiGatewayInferenceLogsDeleteOutputVirtualModelDecisionConnection `json:"connection,omitempty"`
 	// Cached - Whether a cached decision was reused
 	Cached bool `json:"cached"`
 	// Forced - Signals whose values were forced when testing the virtual model instead of coming from the decision model

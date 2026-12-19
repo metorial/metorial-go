@@ -33,7 +33,7 @@ type PortalsListingsUpdateOutputAccessMagicMcpServer struct {
 	Object string `json:"object"`
 	// Id - Unique ID.
 	Id string `json:"id"`
-	// Status - `archived` once the server is deleted.
+	// Status - `disabled` while the project doesn’t allow portal users to create their own servers. `archived` once the server is deleted.
 	Status string `json:"status"`
 	// Name - Display name.
 	Name *string `json:"name,omitempty"`
@@ -122,6 +122,8 @@ type PortalsListingsUpdateOutput struct {
 	Readme *string `json:"readme,omitempty"`
 	// IsDiscoverable - Whether every consumer on the portal can find this listing in the catalog and request access. When false, only consumers who already have access through one of their groups see it.
 	IsDiscoverable bool `json:"is_discoverable"`
+	// IntegrationId - Integration the listing is for. `null` unless the listing is for an integration.
+	IntegrationId *string `json:"integration_id,omitempty"`
 	// Access - The integration, skill, or skill set the listing is for.
 	Access PortalsListingsUpdateOutputAccess `json:"access"`
 	// Groups - Catalog sections the listing appears in, in display order.

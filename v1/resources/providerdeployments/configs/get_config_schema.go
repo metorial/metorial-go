@@ -12,11 +12,31 @@ type ProviderDeploymentsConfigsGetConfigSchemaOutputSchema struct {
 	Schema map[string]any `json:"schema"`
 }
 
+// ProviderDeploymentsConfigsGetConfigSchemaOutputInheritanceSources represents the provider deployments configs get config schema output inheritance sources type.
+type ProviderDeploymentsConfigsGetConfigSchemaOutputInheritanceSources struct {
+	// From - Upstream resource that supplies the inherited values.
+	From string `json:"from"`
+	// Fields - Map from config field key to upstream source field key.
+	Fields map[string]string `json:"fields"`
+	// RequiredSourceFields - Source fields that must be defined for this inheritance source to apply.
+	RequiredSourceFields []string `json:"required_source_fields"`
+}
+
+// ProviderDeploymentsConfigsGetConfigSchemaOutputInheritance represents the provider deployments configs get config schema output inheritance type.
+type ProviderDeploymentsConfigsGetConfigSchemaOutputInheritance struct {
+	// Id - Unique ID.
+	Id string `json:"id"`
+	// Sources - Ordered upstream sources tried from highest to lowest precedence.
+	Sources []ProviderDeploymentsConfigsGetConfigSchemaOutputInheritanceSources `json:"sources"`
+}
+
 // ProviderDeploymentsConfigsGetConfigSchemaOutput represents the provider deployments configs get config schema output type.
 type ProviderDeploymentsConfigsGetConfigSchemaOutput struct {
 	// Object - String representing the object’s type.
 	Object string                                                 `json:"object"`
 	Schema *ProviderDeploymentsConfigsGetConfigSchemaOutputSchema `json:"schema,omitempty"`
+	// Inheritance - Rules describing which config fields can be inherited from OAuth app credentials.
+	Inheritance []ProviderDeploymentsConfigsGetConfigSchemaOutputInheritance `json:"inheritance"`
 	// Visibility - Whether config values are stored encrypted or in plain text.
 	Visibility string `json:"visibility"`
 	// SpecificationId - Specification this schema belongs to.
