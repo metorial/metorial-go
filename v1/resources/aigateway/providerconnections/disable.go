@@ -15,6 +15,16 @@ type AiGatewayProviderConnectionsDisableOutputProvider struct {
 	Name string `json:"name"`
 }
 
+// AiGatewayProviderConnectionsDisableOutputCustomProvider - The custom provider the connection belongs to. Null for connections to catalog providers.
+type AiGatewayProviderConnectionsDisableOutputCustomProvider struct {
+	// Id - Unique ID.
+	Id string `json:"id"`
+	// Slug - URL-safe name, unique within the instance.
+	Slug string `json:"slug"`
+	// Dialect - The API the custom provider speaks
+	Dialect string `json:"dialect"`
+}
+
 // AiGatewayProviderConnectionsDisableOutputFeatures - Capabilities of the provider account behind the connection
 type AiGatewayProviderConnectionsDisableOutputFeatures struct {
 	// Zdr - Whether the provider account does not retain prompts or completions. Requests that require zero data retention only route to connections with it enabled.
@@ -235,6 +245,8 @@ type AiGatewayProviderConnectionsDisableOutput struct {
 	Priority float64 `json:"priority"`
 	// Provider - The provider the connection sends requests to
 	Provider AiGatewayProviderConnectionsDisableOutputProvider `json:"provider"`
+	// CustomProvider - The custom provider the connection belongs to. Null for connections to catalog providers.
+	CustomProvider *AiGatewayProviderConnectionsDisableOutputCustomProvider `json:"custom_provider,omitempty"`
 	// Config - Provider-specific settings that are not secret, e.g. the resource name of an Azure deployment
 	Config map[string]any `json:"config"`
 	// Features - Capabilities of the provider account behind the connection
@@ -243,8 +255,12 @@ type AiGatewayProviderConnectionsDisableOutput struct {
 	PricingOverride *AiGatewayProviderConnectionsDisableOutputPricingOverride `json:"pricing_override,omitempty"`
 	// CredentialHint - The last characters of the credentials, to recognize them by. The credentials themselves are never returned.
 	CredentialHint *string `json:"credential_hint,omitempty"`
+	// CredentialMode - The sign-in method the connection uses, one of the provider's `auth_methods` ids. `null` for providers with a single method.
+	CredentialMode *string `json:"credential_mode,omitempty"`
 	// ModelCount - How many catalog models the connection can serve: the models its provider offers that are in preview, active or deprecated
 	ModelCount float64 `json:"model_count"`
+	// IsDecisionDefault - Whether virtual models in the instance run their decision model through this connection when they don't name one. Only connections to decision model providers, such as Cloudflare Workers AI or TypeSafe, can be the default, one per provider.
+	IsDecisionDefault bool `json:"is_decision_default"`
 	// Status - Whether the gateway can use the connection. valid: the provider accepted the credentials at the last check. pending: the credentials have not been confirmed yet, e.g. because the provider could not be reached; the connection is still used for routing, after valid ones. invalid: the provider rejected the credentials; routing skips the connection, and it is re-checked daily for a week before it waits for new credentials. disabled: you turned the connection off; it is neither routed to nor checked.
 	Status string `json:"status"`
 	// ConsecutiveFailures - How many checks in a row have failed, either because the provider rejected the credentials or could not be reached. Reset by a successful check.

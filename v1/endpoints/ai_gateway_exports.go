@@ -29,6 +29,14 @@ type AiGatewayExportsEndpointCreateBody struct {
 	TokenId *any `json:"token_id,omitempty"`
 	// ConsumerId - Only requests made with tokens of these consumers. Repeat the parameter to match any of several values.
 	ConsumerId *any `json:"consumer_id,omitempty"`
+	// SessionId - Only requests from one of these sessions. Use up to 50 `session_id` values from inference logs.
+	SessionId *any `json:"session_id,omitempty"`
+	// ConversationId - Only requests from one of these conversations. Use up to 50 `conversation_id` values from inference logs.
+	ConversationId *any `json:"conversation_id,omitempty"`
+	// RequestClass - Only requests with one of these recorded purposes. Excludes unclassified requests. Repeat the parameter to match any of several values.
+	RequestClass *any `json:"request_class,omitempty"`
+	// UnattributedBackground - Use `true` for `auxiliary`, `connection_check` and `title_generation` requests with neither a session ID nor a conversation ID. Use `false` to exclude them.
+	UnattributedBackground *bool `json:"unattributed_background,omitempty"`
 	// Model - Only requests served by these models, by slug. Repeat the parameter to match any of several values.
 	Model *any `json:"model,omitempty"`
 	// VirtualModelId - Only requests routed by these virtual models. Repeat the parameter to match any of several values.
@@ -73,7 +81,7 @@ type AiGatewayExportsEndpointListParams struct {
 	Id *any `json:"id,omitempty"`
 }
 
-// Create creates an export and starts writing its file. Poll the export until it is `completed`, then create a file link for its file to download it. Log exports need access to inference logs. At most 3 exports per instance can be in progress.
+// Create creates an export and starts writing its file. Poll the export until it is `completed`, then create a download link for it. Log exports need access to inference logs. At most 3 exports per instance can be in progress.
 func (e *AiGatewayExportsEndpoint) Create(body *AiGatewayExportsEndpointCreateBody) (*exports.AiGatewayExportsCreateOutput, error) {
 	req := &endpoint.Request{
 		Path: []string{"ai-gateway", "exports"},
@@ -110,6 +118,18 @@ func (e *AiGatewayExportsEndpoint) Get(exportId string) (*exports.AiGatewayExpor
 	}
 	var result exports.AiGatewayExportsGetOutput
 	if err := e.client.Get(req, &result); err != nil {
+		return nil, err
+	}
+	return &result, nil
+}
+
+// CreateDownloadLink creates a file link that downloads a `completed` export and expires after 1 hour. Log exports need access to inference logs. Each call creates a new link.
+func (e *AiGatewayExportsEndpoint) CreateDownloadLink(exportId string) (*exports.AiGatewayExportsCreateDownloadLinkOutput, error) {
+	req := &endpoint.Request{
+		Path: []string{"ai-gateway", "exports", exportId, "download-link"},
+	}
+	var result exports.AiGatewayExportsCreateDownloadLinkOutput
+	if err := e.client.Post(req, &result); err != nil {
 		return nil, err
 	}
 	return &result, nil

@@ -13,6 +13,14 @@ type ProviderDeploymentsGetOutputToolFilter struct {
 	Filters             *[]any  `json:"filters,omitempty"`
 }
 
+// ProviderDeploymentsGetOutputHealth - Result of the latest health check. `null` until a check has run.
+type ProviderDeploymentsGetOutputHealth struct {
+	// Status - `degraded` when the provider responds but with problems. `unsupported` when the provider cannot be checked.
+	Status string `json:"status"`
+	// CheckedAt - When the latest health check ran.
+	CheckedAt *time.Time `json:"checked_at,omitempty"`
+}
+
 // ProviderDeploymentsGetOutputLockedVersion represents the provider deployments get output locked version type.
 type ProviderDeploymentsGetOutputLockedVersion struct {
 	// Object - String representing the object’s type.
@@ -80,7 +88,11 @@ type ProviderDeploymentsGetOutput struct {
 	// ToolFilter - Tool filter configuration
 	ToolFilter ProviderDeploymentsGetOutputToolFilter `json:"tool_filter"`
 	// ProviderId - Provider this deployment belongs to.
-	ProviderId    string                                     `json:"provider_id"`
+	ProviderId string `json:"provider_id"`
+	// HealthChecksEnabled - When `false`, Metorial never checks this deployment, and running a health check is rejected.
+	HealthChecksEnabled bool `json:"health_checks_enabled"`
+	// Health - Result of the latest health check. `null` until a check has run.
+	Health        *ProviderDeploymentsGetOutputHealth        `json:"health,omitempty"`
 	LockedVersion *ProviderDeploymentsGetOutputLockedVersion `json:"locked_version,omitempty"`
 	DefaultConfig *ProviderDeploymentsGetOutputDefaultConfig `json:"default_config,omitempty"`
 	// CreatedAt - Creation time.

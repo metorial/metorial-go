@@ -11,6 +11,10 @@ type SessionsConnectionsListOutputItemsUsage struct {
 	TotalProductiveClientMessageCount float64 `json:"total_productive_client_message_count"`
 	// TotalProductiveProviderMessageCount - Total productive provider messages
 	TotalProductiveProviderMessageCount float64 `json:"total_productive_provider_message_count"`
+	// FlowBlockedCallCount - Tool calls a connector flow stopped before they reached the provider.
+	FlowBlockedCallCount float64 `json:"flow_blocked_call_count"`
+	// FlowFlaggedCallCount - Tool calls a connector flow let through where its guards reported findings.
+	FlowFlaggedCallCount float64 `json:"flow_flagged_call_count"`
 }
 
 // SessionsConnectionsListOutputItemsMcp - MCP connection details

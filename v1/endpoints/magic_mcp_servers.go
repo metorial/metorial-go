@@ -33,7 +33,9 @@ type MagicMcpServersEndpointListParams struct {
 	Status *any `json:"status,omitempty"`
 	// MagicMcpGroupId - Only return servers in these groups.
 	MagicMcpGroupId *any `json:"magic_mcp_group_id,omitempty"`
-	// ProviderTemplateId - Only return servers built from these provider templates.
+	// ConnectorId - Only return servers built from these connectors.
+	ConnectorId *any `json:"connector_id,omitempty"`
+	// ProviderTemplateId - Deprecated name of `connector_id`.
 	ProviderTemplateId *any `json:"provider_template_id,omitempty"`
 	// IntegrationInstanceId - Only return servers built from these integration instances.
 	IntegrationInstanceId *any `json:"integration_instance_id,omitempty"`
@@ -61,7 +63,11 @@ type MagicMcpServersEndpointCreateBody struct {
 	Description *string `json:"description,omitempty"`
 	// Metadata - Custom data to identify or organize the server. Replaces existing metadata.
 	Metadata *map[string]any `json:"metadata,omitempty"`
-	// ProviderTemplateId - Provider template to build the server from.
+	// ConnectorId - Connector to build the server from. The server uses one of its integrations. To use several, create a server for each and combine them in a magic MCP endpoint.
+	ConnectorId *string `json:"connector_id,omitempty"`
+	// IntegrationId - Integration of the connector the server uses. Requires `connector_id`. Defaults to the connector’s first integration.
+	IntegrationId *string `json:"integration_id,omitempty"`
+	// ProviderTemplateId - Deprecated name of `connector_id`.
 	ProviderTemplateId *string `json:"provider_template_id,omitempty"`
 	// IntegrationInstanceId - Integration instance to build the server from.
 	IntegrationInstanceId *string `json:"integration_instance_id,omitempty"`

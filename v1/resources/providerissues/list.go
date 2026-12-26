@@ -21,7 +21,7 @@ type ProviderIssuesListOutputItems struct {
 	Object string `json:"object"`
 	// Id - Unique ID.
 	Id string `json:"id"`
-	// Type - Where the issue comes from: a failed provider or tool call, a provider authentication failure, or a ProtoGuard detection on session traffic
+	// Type - Where the issue comes from: a failed provider or tool call, a provider authentication failure, a ProtoGuard detection on session traffic, or a failed health check
 	Type string `json:"type"`
 	// Subtype - The more specific kind within the type: the error type for provider and auth errors, the filter key for ProtoGuard warnings
 	Subtype string `json:"subtype"`

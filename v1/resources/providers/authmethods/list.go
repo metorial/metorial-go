@@ -19,6 +19,31 @@ type ProvidersAuthMethodsListOutputItemsOutputSchema struct {
 	Schema map[string]any `json:"schema"`
 }
 
+// ProvidersAuthMethodsListOutputItemsCredentialsSchema - Schema for additional OAuth app configuration fields. `null` when the auth method does not require credential configuration.
+type ProvidersAuthMethodsListOutputItemsCredentialsSchema struct {
+	Type string `json:"type"`
+	// Schema - JSON Schema defining non-sensitive configuration fields for OAuth app credentials.
+	Schema map[string]any `json:"schema"`
+}
+
+// ProvidersAuthMethodsListOutputItemsInputInheritanceSources represents the providers auth methods list output items input inheritance sources type.
+type ProvidersAuthMethodsListOutputItemsInputInheritanceSources struct {
+	// From - Upstream resource that supplies the inherited values.
+	From string `json:"from"`
+	// Fields - Map from target field key to upstream source field key.
+	Fields map[string]string `json:"fields"`
+	// RequiredSourceFields - Source fields that must be defined for this inheritance source to apply.
+	RequiredSourceFields []string `json:"required_source_fields"`
+}
+
+// ProvidersAuthMethodsListOutputItemsInputInheritance represents the providers auth methods list output items input inheritance type.
+type ProvidersAuthMethodsListOutputItemsInputInheritance struct {
+	// Id - Unique ID.
+	Id string `json:"id"`
+	// Sources - Ordered upstream sources tried from highest to lowest precedence.
+	Sources []ProvidersAuthMethodsListOutputItemsInputInheritanceSources `json:"sources"`
+}
+
 // ProvidersAuthMethodsListOutputItemsScopes represents the providers auth methods list output items scopes type.
 type ProvidersAuthMethodsListOutputItemsScopes struct {
 	// Object - String representing the object’s type.
@@ -51,6 +76,10 @@ type ProvidersAuthMethodsListOutputItems struct {
 	Capabilities map[string]any                                   `json:"capabilities"`
 	InputSchema  *ProvidersAuthMethodsListOutputItemsInputSchema  `json:"input_schema,omitempty"`
 	OutputSchema *ProvidersAuthMethodsListOutputItemsOutputSchema `json:"output_schema,omitempty"`
+	// CredentialsSchema - Schema for additional OAuth app configuration fields. `null` when the auth method does not require credential configuration.
+	CredentialsSchema *ProvidersAuthMethodsListOutputItemsCredentialsSchema `json:"credentials_schema,omitempty"`
+	// InputInheritance - Rules describing which auth input fields can be inherited from provider configs or OAuth app credentials.
+	InputInheritance []ProvidersAuthMethodsListOutputItemsInputInheritance `json:"input_inheritance"`
 	// Scopes - Available OAuth scopes
 	Scopes *[]ProvidersAuthMethodsListOutputItemsScopes `json:"scopes,omitempty"`
 	// Adapters - Adapter IDs this auth method can be used with

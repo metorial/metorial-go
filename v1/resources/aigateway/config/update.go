@@ -23,6 +23,14 @@ type AiGatewayConfigUpdateOutputSettingsFallbacks struct {
 	Enabled bool `json:"enabled"`
 }
 
+// AiGatewayConfigUpdateOutputSettingsClaude - Claude Desktop model discovery and Claude Auto Mode review.
+type AiGatewayConfigUpdateOutputSettingsClaude struct {
+	// BackgroundModel - Preferred catalog or virtual model slug for the Haiku tier. `null` when no preference is set.
+	BackgroundModel *string `json:"background_model,omitempty"`
+	// SafeguardsReviewerModel - Reviewer for translated Claude Auto Mode tool calls. Returns `auto` for automatic selection, a catalog chat model slug for a specific reviewer, or `null` when disabled.
+	SafeguardsReviewerModel *string `json:"safeguards_reviewer_model,omitempty"`
+}
+
 // AiGatewayConfigUpdateOutputSettings - Settings for every request made through the AI gateway
 type AiGatewayConfigUpdateOutputSettings struct {
 	// ContentLogging - Storing prompts and responses.
@@ -31,6 +39,8 @@ type AiGatewayConfigUpdateOutputSettings struct {
 	MetorialModels AiGatewayConfigUpdateOutputSettingsMetorialModels `json:"metorial_models"`
 	// Fallbacks - Provider fallbacks
 	Fallbacks AiGatewayConfigUpdateOutputSettingsFallbacks `json:"fallbacks"`
+	// Claude - Claude Desktop model discovery and Claude Auto Mode review.
+	Claude AiGatewayConfigUpdateOutputSettingsClaude `json:"claude"`
 }
 
 // AiGatewayConfigUpdateOutputPlanLimits represents the ai gateway config update output plan limits type.
@@ -67,7 +77,7 @@ type AiGatewayConfigUpdateOutputBillingRestriction struct {
 
 // AiGatewayConfigUpdateOutput represents the ai gateway config update output type.
 type AiGatewayConfigUpdateOutput struct {
-	// Object - String representing the object's type
+	// Object - String representing the object’s type.
 	Object string `json:"object"`
 	// LogRetentionDays - How many days inference logs (metadata, usage and cost, without content) are kept. Usage timelines are built from these logs, so they reach back no further.
 	LogRetentionDays float64 `json:"log_retention_days"`
@@ -81,7 +91,7 @@ type AiGatewayConfigUpdateOutput struct {
 	BillingRestriction *AiGatewayConfigUpdateOutputBillingRestriction `json:"billing_restriction,omitempty"`
 	// InferenceUrl - The base URL to send inference requests to with an AI gateway token, e.g. for OpenAI and Anthropic SDKs. Null when this installation does not expose the gateway publicly.
 	InferenceUrl *string `json:"inference_url,omitempty"`
-	// UpdatedAt - When the configuration was last changed
+	// UpdatedAt - Last update time.
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
@@ -117,6 +127,14 @@ type AiGatewayConfigUpdateBodySettingsFallbacks struct {
 	Enabled *bool `json:"enabled,omitempty"`
 }
 
+// AiGatewayConfigUpdateBodySettingsClaude - Claude Desktop model discovery and Claude Auto Mode review.
+type AiGatewayConfigUpdateBodySettingsClaude struct {
+	// BackgroundModel - Catalog or virtual model slug to recommend for the Haiku tier when the token can access it. Set to `null` to clear the preference.
+	BackgroundModel *string `json:"background_model,omitempty"`
+	// SafeguardsReviewerModel - Use `auto` to choose an eligible reviewer, a catalog chat model slug to pin one, or `null` to disable gateway review. On translated Claude Auto Mode requests, reviews send tool arguments and selected context to the reviewer and incur additional usage.
+	SafeguardsReviewerModel *string `json:"safeguards_reviewer_model,omitempty"`
+}
+
 // AiGatewayConfigUpdateBodySettings - The settings to change. Fields you omit keep their current value.
 type AiGatewayConfigUpdateBodySettings struct {
 	// ContentLogging - How long stored prompts and responses are kept. Turning storage on is a rule in a ruleset. Applies to requests made after the change.
@@ -125,6 +143,8 @@ type AiGatewayConfigUpdateBodySettings struct {
 	MetorialModels *AiGatewayConfigUpdateBodySettingsMetorialModels `json:"metorial_models,omitempty"`
 	// Fallbacks - Provider fallbacks
 	Fallbacks *AiGatewayConfigUpdateBodySettingsFallbacks `json:"fallbacks,omitempty"`
+	// Claude - Claude Desktop model discovery and Claude Auto Mode review.
+	Claude *AiGatewayConfigUpdateBodySettingsClaude `json:"claude,omitempty"`
 }
 
 // AiGatewayConfigUpdateBody represents the ai gateway config update body type.

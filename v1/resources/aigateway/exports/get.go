@@ -11,6 +11,14 @@ type AiGatewayExportsGetOutputFilter struct {
 	TokenId []string `json:"token_id"`
 	// ConsumerId - Only requests made with tokens of these consumers
 	ConsumerId []string `json:"consumer_id"`
+	// SessionId - Only requests from one of these sessions.
+	SessionId []string `json:"session_id"`
+	// ConversationId - Only requests from one of these conversations.
+	ConversationId []string `json:"conversation_id"`
+	// RequestClass - Only requests with one of these recorded purposes.
+	RequestClass []string `json:"request_class"`
+	// UnattributedBackground - `true` includes only `auxiliary`, `connection_check` and `title_generation` requests with neither a session ID nor a conversation ID. `false` excludes them. `null` applies no restriction.
+	UnattributedBackground *bool `json:"unattributed_background,omitempty"`
 	// Model - Only requests served by these models, by slug
 	Model []string `json:"model"`
 	// VirtualModelId - Only requests routed by these virtual models
@@ -117,7 +125,7 @@ type AiGatewayExportsGetOutputFileCreatedBy struct {
 	ConsumerProfile *map[string]any `json:"consumer_profile,omitempty"`
 }
 
-// AiGatewayExportsGetOutputFile - File the export is written to. Create a file link for it to download the export once it is `completed`. The file expires with the export. `null` if the file was deleted.
+// AiGatewayExportsGetOutputFile - File the export is written to. Once the export is `completed`, create an export download link to download it. The file expires with the export. `null` if the file was deleted.
 type AiGatewayExportsGetOutputFile struct {
 	// Object - String representing the object’s type.
 	Object string `json:"object"`
@@ -183,7 +191,7 @@ type AiGatewayExportsGetOutput struct {
 	Truncated bool `json:"truncated"`
 	// Error - Why the export failed. `null` unless `failed`.
 	Error *string `json:"error,omitempty"`
-	// File - File the export is written to. Create a file link for it to download the export once it is `completed`. The file expires with the export. `null` if the file was deleted.
+	// File - File the export is written to. Once the export is `completed`, create an export download link to download it. The file expires with the export. `null` if the file was deleted.
 	File *AiGatewayExportsGetOutputFile `json:"file,omitempty"`
 	// CreatedBy - Who created the export
 	CreatedBy AiGatewayExportsGetOutputCreatedBy `json:"created_by"`

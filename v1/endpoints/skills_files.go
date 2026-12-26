@@ -87,7 +87,7 @@ func (e *SkillsFilesEndpoint) Get(skillId string, params *SkillsFilesEndpointGet
 	return &result, nil
 }
 
-// Put creates or replaces the file at a path. Parent directories are created automatically.
+// Put creates or replaces the file at a path. Parent directories are created automatically. Consumers can only write files their portal's skill configuration allows.
 func (e *SkillsFilesEndpoint) Put(skillId string, body *SkillsFilesEndpointPutBody) (*files.SkillsFilesPutOutput, error) {
 	req := &endpoint.Request{
 		Path: []string{"skills", skillId, "files"},

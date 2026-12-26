@@ -66,6 +66,8 @@ type ProviderDeploymentsEndpointCreateBody struct {
 	ProviderId string `json:"provider_id"`
 	// LockedProviderVersionId - Pin this deployment to a specific provider version
 	LockedProviderVersionId *string `json:"locked_provider_version_id,omitempty"`
+	// HealthChecksEnabled - Set to `false` to stop Metorial from checking this deployment and to reject health check requests. Defaults to `true`.
+	HealthChecksEnabled *bool `json:"health_checks_enabled,omitempty"`
 	// ProviderConfigId - ID of an existing config to use.
 	ProviderConfigId *string `json:"provider_config_id,omitempty"`
 	ProviderConfig   *any    `json:"provider_config,omitempty"`
@@ -83,6 +85,8 @@ type ProviderDeploymentsEndpointUpdateBody struct {
 	ToolFilters *any `json:"tool_filters,omitempty"`
 	// LockedProviderVersionId - Pin this deployment to a specific provider version, or null to follow latest
 	LockedProviderVersionId *nullable.Nullable[string] `json:"locked_provider_version_id,omitempty"`
+	// HealthChecksEnabled - Set to `false` to stop Metorial from checking this deployment and to reject health check requests.
+	HealthChecksEnabled *bool `json:"health_checks_enabled,omitempty"`
 }
 
 // List returns a paginated list of provider deployments.

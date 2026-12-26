@@ -14,6 +14,14 @@ type ProviderDeploymentsUpdateOutputToolFilter struct {
 	Filters             *[]any  `json:"filters,omitempty"`
 }
 
+// ProviderDeploymentsUpdateOutputHealth - Result of the latest health check. `null` until a check has run.
+type ProviderDeploymentsUpdateOutputHealth struct {
+	// Status - `degraded` when the provider responds but with problems. `unsupported` when the provider cannot be checked.
+	Status string `json:"status"`
+	// CheckedAt - When the latest health check ran.
+	CheckedAt *time.Time `json:"checked_at,omitempty"`
+}
+
 // ProviderDeploymentsUpdateOutputLockedVersion represents the provider deployments update output locked version type.
 type ProviderDeploymentsUpdateOutputLockedVersion struct {
 	// Object - String representing the object’s type.
@@ -81,7 +89,11 @@ type ProviderDeploymentsUpdateOutput struct {
 	// ToolFilter - Tool filter configuration
 	ToolFilter ProviderDeploymentsUpdateOutputToolFilter `json:"tool_filter"`
 	// ProviderId - Provider this deployment belongs to.
-	ProviderId    string                                        `json:"provider_id"`
+	ProviderId string `json:"provider_id"`
+	// HealthChecksEnabled - When `false`, Metorial never checks this deployment, and running a health check is rejected.
+	HealthChecksEnabled bool `json:"health_checks_enabled"`
+	// Health - Result of the latest health check. `null` until a check has run.
+	Health        *ProviderDeploymentsUpdateOutputHealth        `json:"health,omitempty"`
 	LockedVersion *ProviderDeploymentsUpdateOutputLockedVersion `json:"locked_version,omitempty"`
 	DefaultConfig *ProviderDeploymentsUpdateOutputDefaultConfig `json:"default_config,omitempty"`
 	// CreatedAt - Creation time.
@@ -116,6 +128,8 @@ type ProviderDeploymentsUpdateBody struct {
 	ToolFilters *any `json:"tool_filters,omitempty"`
 	// LockedProviderVersionId - Pin this deployment to a specific provider version, or null to follow latest
 	LockedProviderVersionId *nullable.Nullable[string] `json:"locked_provider_version_id,omitempty"`
+	// HealthChecksEnabled - Set to `false` to stop Metorial from checking this deployment and to reject health check requests.
+	HealthChecksEnabled *bool `json:"health_checks_enabled,omitempty"`
 }
 
 // MapProviderDeploymentsUpdateBodyFromJSON deserializes JSON data into a ProviderDeploymentsUpdateBody.

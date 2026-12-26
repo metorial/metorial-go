@@ -19,7 +19,7 @@ type PortalsListingsCreateOutputAccessProviderTemplate struct {
 	Description *string `json:"description,omitempty"`
 	// Metadata - Custom data you attach to identify or organize this record.
 	Metadata map[string]any `json:"metadata"`
-	// IntegrationId - Integration the template was created from. `null` when it wasn’t created from one.
+	// IntegrationId - First integration of this connector. `null` only while the connector has no integration.
 	IntegrationId *string `json:"integration_id,omitempty"`
 	// CreatedAt - Creation time.
 	CreatedAt time.Time `json:"created_at"`
@@ -33,7 +33,7 @@ type PortalsListingsCreateOutputAccessMagicMcpServer struct {
 	Object string `json:"object"`
 	// Id - Unique ID.
 	Id string `json:"id"`
-	// Status - `archived` once the server is deleted.
+	// Status - `disabled` while the project doesn’t allow portal users to create their own servers. `archived` once the server is deleted.
 	Status string `json:"status"`
 	// Name - Display name.
 	Name *string `json:"name,omitempty"`
@@ -122,6 +122,8 @@ type PortalsListingsCreateOutput struct {
 	Readme *string `json:"readme,omitempty"`
 	// IsDiscoverable - Whether every consumer on the portal can find this listing in the catalog and request access. When false, only consumers who already have access through one of their groups see it.
 	IsDiscoverable bool `json:"is_discoverable"`
+	// IntegrationId - Integration the listing is for. `null` unless the listing is for an integration.
+	IntegrationId *string `json:"integration_id,omitempty"`
 	// Access - The integration, skill, or skill set the listing is for.
 	Access PortalsListingsCreateOutputAccess `json:"access"`
 	// Groups - Catalog sections the listing appears in, in display order.
@@ -150,8 +152,12 @@ func MapPortalsListingsCreateOutputToJSON(v *PortalsListingsCreateOutput) ([]byt
 // This is a union type - only one set of fields will be populated.
 type PortalsListingsCreateBodyAccess struct {
 	Type *string `json:"type,omitempty"`
-	// ProviderTemplateId - Provider template the listing is for.
+	// ConnectorId - Connector the listing is for. Pass this or `provider_template_id`, not both.
+	ConnectorId *string `json:"connector_id,omitempty"`
+	// ProviderTemplateId - Deprecated name of `connector_id`.
 	ProviderTemplateId *string `json:"provider_template_id,omitempty"`
+	// IntegrationId - Deprecated. Integration the listing is for, offered through the connector that includes only this integration, created when there is none. Pass `type: provider_template` with `connector_id` instead.
+	IntegrationId *string `json:"integration_id,omitempty"`
 	// MagicMcpServerId - Magic MCP server the listing is for.
 	MagicMcpServerId *string `json:"magic_mcp_server_id,omitempty"`
 	// SkillId - Skill the listing is for.
@@ -174,7 +180,7 @@ type PortalsListingsCreateBody struct {
 	Readme *string `json:"readme,omitempty"`
 	// IsDiscoverable - Whether every consumer on the portal can find this listing in the catalog and request access. When false, only consumers who already have access through one of their groups see it. Defaults to true.
 	IsDiscoverable *bool `json:"is_discoverable,omitempty"`
-	// Access - The integration, skill, or skill set the listing is for.
+	// Access - The connector, server, skill, or skill set the listing is for.
 	Access PortalsListingsCreateBodyAccess `json:"access"`
 }
 

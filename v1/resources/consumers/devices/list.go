@@ -5,6 +5,24 @@ import (
 	"time"
 )
 
+// ConsumersDevicesListOutputItemsAssignedConsumerProfile - Consumer profile an admin assigned a `pending` device to, with the name and email to show for it. `null` when nobody was assigned.
+type ConsumersDevicesListOutputItemsAssignedConsumerProfile struct {
+	// Id - Unique ID.
+	Id string `json:"id"`
+	// Name - Display name.
+	Name string `json:"name"`
+	// Email - Email address.
+	Email string `json:"email"`
+}
+
+// ConsumersDevicesListOutputItemsEnrollmentToken - Enrollment token the device was installed with, with the name to show for it. `null` for devices enrolled by signing in.
+type ConsumersDevicesListOutputItemsEnrollmentToken struct {
+	// Id - Unique ID.
+	Id string `json:"id"`
+	// Name - Display name.
+	Name string `json:"name"`
+}
+
 // ConsumersDevicesListOutputItemsClients represents the consumers devices list output items clients type.
 type ConsumersDevicesListOutputItemsClients struct {
 	// Object - String representing the object’s type.
@@ -59,10 +77,18 @@ type ConsumersDevicesListOutputItems struct {
 	Object string `json:"object"`
 	// Id - Unique ID.
 	Id string `json:"id"`
-	// Status - Whether the device is signed in (`active`), was signed out from the app (`signed_out`), or was revoked from the portal or dashboard (`revoked`).
+	// Status - `active` while signed in. `signed_out` after signing out in the app. `revoked` after a revoke. `pending` until a person signs in on a device an enrollment token installed.
 	Status string `json:"status"`
-	// ConsumerProfileId - The ID of the consumer profile that enrolled the device.
-	ConsumerProfileId string `json:"consumer_profile_id"`
+	// ConsumerProfileId - Consumer profile that enrolled the device by signing in. `null` while the device is `pending`, and for a `pending` device that was revoked.
+	ConsumerProfileId *string `json:"consumer_profile_id,omitempty"`
+	// AssignedConsumerProfileId - Consumer profile an admin assigned a `pending` device to. The device becomes theirs when that person signs in on it. `null` when nobody was assigned.
+	AssignedConsumerProfileId *string `json:"assigned_consumer_profile_id,omitempty"`
+	// AssignedConsumerProfile - Consumer profile an admin assigned a `pending` device to, with the name and email to show for it. `null` when nobody was assigned.
+	AssignedConsumerProfile *ConsumersDevicesListOutputItemsAssignedConsumerProfile `json:"assigned_consumer_profile,omitempty"`
+	// EnrollmentTokenId - Enrollment token the device was installed with. `null` for devices enrolled by signing in.
+	EnrollmentTokenId *string `json:"enrollment_token_id,omitempty"`
+	// EnrollmentToken - Enrollment token the device was installed with, with the name to show for it. `null` for devices enrolled by signing in.
+	EnrollmentToken *ConsumersDevicesListOutputItemsEnrollmentToken `json:"enrollment_token,omitempty"`
 	// Name - The computer name reported by the device.
 	Name string `json:"name"`
 	// Os - The operating system reported by the device.

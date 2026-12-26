@@ -173,7 +173,7 @@ type SessionsDeleteOutput struct {
 	ConnectionState string `json:"connection_state"`
 	// ConnectionUrl - MCP connection URL for this session.
 	ConnectionUrl string `json:"connection_url"`
-	// ClientSecret - Secret for scoped client access. `null` when the caller cannot use this session.
+	// ClientSecret - Secret for scoped client access. Requires the `instance.provider.session:write` scope. `null` when you lack that scope or cannot use this session.
 	ClientSecret *string `json:"client_secret,omitempty"`
 	// Usage - Usage statistics.
 	Usage SessionsDeleteOutputUsage `json:"usage"`

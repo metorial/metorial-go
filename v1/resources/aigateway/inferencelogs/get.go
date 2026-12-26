@@ -57,6 +57,14 @@ type AiGatewayInferenceLogsGetOutputVirtualModelSkippedTargets struct {
 	Reason string `json:"reason"`
 }
 
+// AiGatewayInferenceLogsGetOutputVirtualModelDecisionConnection - The provider connection the decision ran over. Null when it ran on the Metorial provider or failed before a connection was chosen.
+type AiGatewayInferenceLogsGetOutputVirtualModelDecisionConnection struct {
+	// Id - The ID of the provider connection the decision ran over
+	Id string `json:"id"`
+	// Scope - pinned if the virtual model names the connection, instance_default if it is the instance's default connection for the decision model's provider
+	Scope string `json:"scope"`
+}
+
 // AiGatewayInferenceLogsGetOutputVirtualModelDecisionError - Why the decision failed
 type AiGatewayInferenceLogsGetOutputVirtualModelDecisionError struct {
 	// Code - A machine-readable error code
@@ -71,6 +79,8 @@ type AiGatewayInferenceLogsGetOutputVirtualModelDecision struct {
 	Model string `json:"model"`
 	// Source - customer if the decision ran over your provider connection, platform for the Metorial provider
 	Source *string `json:"source,omitempty"`
+	// Connection - The provider connection the decision ran over. Null when it ran on the Metorial provider or failed before a connection was chosen.
+	Connection *AiGatewayInferenceLogsGetOutputVirtualModelDecisionConnection `json:"connection,omitempty"`
 	// Cached - Whether a cached decision was reused
 	Cached bool `json:"cached"`
 	// Forced - Signals whose values were forced when testing the virtual model instead of coming from the decision model
@@ -175,6 +185,50 @@ type AiGatewayInferenceLogsGetOutputError struct {
 	ProviderCode *string `json:"provider_code,omitempty"`
 }
 
+// AiGatewayInferenceLogsGetOutputToolCalls - Tool calls in this response. `null` when no counts were recorded.
+type AiGatewayInferenceLogsGetOutputToolCalls struct {
+	// Received - Tool calls the model requested from your client, including incomplete calls.
+	Received float64 `json:"received"`
+	// Delivered - Tool calls returned to you for execution. Delivery does not confirm execution.
+	Delivered float64 `json:"delivered"`
+	// Rejected - Tool calls the gateway rejected before delivery.
+	Rejected float64 `json:"rejected"`
+	// RejectionReasons - Distinct reasons the gateway withheld calls. `missing_required` means the model omitted a required call, even when `rejected` is zero.
+	RejectionReasons []string `json:"rejection_reasons"`
+	// PatchOutcomes - How the gateway handled Codex patches it merged, forwarded for validation or rejected. An empty list means no special handling was recorded. Delivery does not confirm that Codex applied the patch.
+	PatchOutcomes []string `json:"patch_outcomes"`
+}
+
+// AiGatewayInferenceLogsGetOutputClientToolResults - Tool results reported by your client. `null` when no counts were recorded.
+type AiGatewayInferenceLogsGetOutputClientToolResults struct {
+	// Reported - Distinct tool call IDs with completed results in the latest batch you sent. Excludes results from earlier turns.
+	Reported float64 `json:"reported"`
+	// Errors - Results in `reported` explicitly marked with `is_error` in Anthropic Messages. The gateway does not infer failures from result text.
+	Errors float64 `json:"errors"`
+}
+
+// AiGatewayInferenceLogsGetOutputSafeguardReviewVerdicts represents the ai gateway inference logs get output safeguard review verdicts type.
+type AiGatewayInferenceLogsGetOutputSafeguardReviewVerdicts struct {
+	// ToolUseId - ID of the tool call in the Messages response.
+	ToolUseId string `json:"tool_use_id"`
+	// Outcome - Whether the reviewer flagged the call as dangerous. `unavailable` means the gateway could not obtain a verdict.
+	Outcome string `json:"outcome"`
+}
+
+// AiGatewayInferenceLogsGetOutputSafeguardReview - Gateway review of this response’s tool calls. `null` when no gateway review was recorded.
+type AiGatewayInferenceLogsGetOutputSafeguardReview struct {
+	// Model - Model selected to review the tool calls for Claude Auto Mode.
+	Model string `json:"model"`
+	// RequestId - Inference log ID of the review request. `null` when no review request was recorded.
+	RequestId *string `json:"request_id,omitempty"`
+	// DurationMs - Time spent reviewing the tool calls, in milliseconds.
+	DurationMs float64 `json:"duration_ms"`
+	// CostUsd - Cost in USD recorded on the separate review request. Excluded from this request’s `cost`. `null` when unavailable.
+	CostUsd *float64 `json:"cost_usd,omitempty"`
+	// Verdicts - Outcomes for the tool calls in this response.
+	Verdicts []AiGatewayInferenceLogsGetOutputSafeguardReviewVerdicts `json:"verdicts"`
+}
+
 // AiGatewayInferenceLogsGetOutputUsageInputCacheWriteByTtl represents the ai gateway inference logs get output usage input cache write by ttl type.
 type AiGatewayInferenceLogsGetOutputUsageInputCacheWriteByTtl struct {
 	// Ttl - How long the provider keeps the cached tokens, for example `5m` or `1h`. `null` when the provider didn't say; those tokens are priced at the provider's default lifetime.
@@ -213,8 +267,10 @@ type AiGatewayInferenceLogsGetOutputUsageOutput struct {
 	Reasoning float64 `json:"reasoning"`
 }
 
-// AiGatewayInferenceLogsGetOutputUsage - Tokens the provider processed. Null if the request never reached a provider. All zero for response cache hits.
+// AiGatewayInferenceLogsGetOutputUsage - Token and hosted tool usage. `null` when no usage was reported. All zero for response cache hits.
 type AiGatewayInferenceLogsGetOutputUsage struct {
+	// WebSearchCalls - Hosted web searches completed by the provider. Opening a page or finding text on a page does not count as a search.
+	WebSearchCalls float64 `json:"web_search_calls"`
 	// Input - Input token counts.
 	Input AiGatewayInferenceLogsGetOutputUsageInput `json:"input"`
 	// Output - Output token counts.
@@ -233,7 +289,7 @@ type AiGatewayInferenceLogsGetOutputCost struct {
 	DecisionUsd float64 `json:"decision_usd"`
 }
 
-// AiGatewayInferenceLogsGetOutputBilledCostComponents - The cost broken down by token type
+// AiGatewayInferenceLogsGetOutputBilledCostComponents - The cost of each type of token and hosted tool call.
 type AiGatewayInferenceLogsGetOutputBilledCostComponents struct {
 	// Input - USD for input tokens
 	Input float64 `json:"input"`
@@ -245,6 +301,8 @@ type AiGatewayInferenceLogsGetOutputBilledCostComponents struct {
 	Output float64 `json:"output"`
 	// Reasoning - USD for reasoning tokens
 	Reasoning float64 `json:"reasoning"`
+	// WebSearch - USD for hosted web search calls, excluding the token charges
+	WebSearch float64 `json:"web_search"`
 }
 
 // AiGatewayInferenceLogsGetOutputBilledCost - How the cost of the model call was priced, without the routing decision. Null if no cost was recorded, e.g. when it never reached a provider.
@@ -253,11 +311,11 @@ type AiGatewayInferenceLogsGetOutputBilledCost struct {
 	Currency string `json:"currency"`
 	// Priced - Whether every part of the request could be priced. Parts without a known price count as 0.
 	Priced bool `json:"priced"`
-	// UnpricedComponents - Token types that had tokens but no known price, so they count as 0. Empty when `priced` is `true`.
+	// UnpricedComponents - Usage without a known rate. These components contribute zero to the total.
 	UnpricedComponents []string `json:"unpriced_components"`
 	// TotalUsd - What the request cost, in USD
 	TotalUsd float64 `json:"total_usd"`
-	// Components - The cost broken down by token type
+	// Components - The cost of each type of token and hosted tool call.
 	Components AiGatewayInferenceLogsGetOutputBilledCostComponents `json:"components"`
 	// PricingSource - Where the prices came from: the provider's list price, your connection's pricing override, or the Metorial provider's price
 	PricingSource string `json:"pricing_source"`
@@ -301,8 +359,10 @@ type AiGatewayInferenceLogsGetOutputCacheServedUsageOutput struct {
 	Reasoning float64 `json:"reasoning"`
 }
 
-// AiGatewayInferenceLogsGetOutputCacheServedUsage - Tokens of the stored response, as the source request used them. No provider processed them for this request.
+// AiGatewayInferenceLogsGetOutputCacheServedUsage - Usage of the original request. A cache hit incurs no additional provider usage.
 type AiGatewayInferenceLogsGetOutputCacheServedUsage struct {
+	// WebSearchCalls - Hosted web searches completed by the provider. Opening a page or finding text on a page does not count as a search.
+	WebSearchCalls float64 `json:"web_search_calls"`
 	// Input - Input token counts.
 	Input AiGatewayInferenceLogsGetOutputCacheServedUsageInput `json:"input"`
 	// Output - Output token counts.
@@ -319,7 +379,7 @@ type AiGatewayInferenceLogsGetOutputCache struct {
 	AgeMs float64 `json:"age_ms"`
 	// SavedUsd - What the request would have cost without the cache: what the source request cost, in USD
 	SavedUsd float64 `json:"saved_usd"`
-	// ServedUsage - Tokens of the stored response, as the source request used them. No provider processed them for this request.
+	// ServedUsage - Usage of the original request. A cache hit incurs no additional provider usage.
 	ServedUsage AiGatewayInferenceLogsGetOutputCacheServedUsage `json:"served_usage"`
 }
 
@@ -419,6 +479,28 @@ type AiGatewayInferenceLogsGetOutput struct {
 	Operation string `json:"operation"`
 	// RequestId - The request id sent by the client, if any
 	RequestId *string `json:"request_id,omitempty"`
+	// RequestClass - Purpose reported by the client or recognized by the gateway. `auxiliary` covers other background work. `null` when unclassified.
+	RequestClass *string `json:"request_class,omitempty"`
+	// SessionId - Opaque session ID scoped to the gateway token and `session_source`. Use it to filter inference logs and usage. `null` when unavailable.
+	SessionId *string `json:"session_id,omitempty"`
+	// SessionSource - How the gateway identified the session. `explicit` means you supplied the session ID in metadata. `null` when no session was recorded.
+	SessionSource *string `json:"session_source,omitempty"`
+	// ConversationId - Opaque ID derived from `x-metorial-conversation-id`. Use it to filter requests across sessions that share the same gateway token. `null` when unavailable.
+	ConversationId *string `json:"conversation_id,omitempty"`
+	// ThreadId - Thread that sent this request. `null` when unavailable.
+	ThreadId *string `json:"thread_id,omitempty"`
+	// TurnId - Turn that produced this request. One turn can span several requests. `null` when unavailable.
+	TurnId *string `json:"turn_id,omitempty"`
+	// AgentId - Agent that sent this request. `null` when unavailable.
+	AgentId *string `json:"agent_id,omitempty"`
+	// ParentAgentId - Agent that delegated work to this agent. `null` when unavailable.
+	ParentAgentId *string `json:"parent_agent_id,omitempty"`
+	// ParentThreadId - Thread that started this thread. `null` when unavailable.
+	ParentThreadId *string `json:"parent_thread_id,omitempty"`
+	// ParentTurnId - Turn that started this turn. `null` when unavailable.
+	ParentTurnId *string `json:"parent_turn_id,omitempty"`
+	// RootTurnId - Top-level turn that started this chain of turns. `null` when unavailable.
+	RootTurnId *string `json:"root_turn_id,omitempty"`
 	// RequestedModel - The model or virtual model as given in the request
 	RequestedModel string `json:"requested_model"`
 	// Model - The model that was used. Null if no model was resolved.
@@ -437,8 +519,18 @@ type AiGatewayInferenceLogsGetOutput struct {
 	FinishReason *string `json:"finish_reason,omitempty"`
 	// Error - Why the request did not succeed
 	Error *AiGatewayInferenceLogsGetOutputError `json:"error,omitempty"`
-	// Usage - Tokens the provider processed. Null if the request never reached a provider. All zero for response cache hits.
+	// ToolCalls - Tool calls in this response. `null` when no counts were recorded.
+	ToolCalls *AiGatewayInferenceLogsGetOutputToolCalls `json:"tool_calls,omitempty"`
+	// ClientToolResults - Tool results reported by your client. `null` when no counts were recorded.
+	ClientToolResults *AiGatewayInferenceLogsGetOutputClientToolResults `json:"client_tool_results,omitempty"`
+	// SafeguardReview - Gateway review of this response’s tool calls. `null` when no gateway review was recorded.
+	SafeguardReview *AiGatewayInferenceLogsGetOutputSafeguardReview `json:"safeguard_review,omitempty"`
+	// SafeguardParentId - Inference log ID of the request whose tool calls this request reviewed. `null` for other requests.
+	SafeguardParentId *string `json:"safeguard_parent_id,omitempty"`
+	// Usage - Token and hosted tool usage. `null` when no usage was reported. All zero for response cache hits.
 	Usage *AiGatewayInferenceLogsGetOutputUsage `json:"usage,omitempty"`
+	// TokenChargeStatus - How Metorial billed tokens on the final attempt. `unknown` when the provider did not report token usage. `null` for customer connections or when no status was recorded. Excludes hosted searches and routing decisions.
+	TokenChargeStatus *string `json:"token_charge_status,omitempty"`
 	// Cost - What the request cost, split by who bills it. Zero for cache hits.
 	Cost AiGatewayInferenceLogsGetOutputCost `json:"cost"`
 	// BilledCost - How the cost of the model call was priced, without the routing decision. Null if no cost was recorded, e.g. when it never reached a provider.
@@ -453,7 +545,7 @@ type AiGatewayInferenceLogsGetOutput struct {
 	Timing AiGatewayInferenceLogsGetOutputTiming `json:"timing"`
 	// Request - A summary of the request, without its content
 	Request AiGatewayInferenceLogsGetOutputRequest `json:"request"`
-	// HasContent - Whether the request and response bodies were stored. They are only stored while content logging is enabled.
+	// HasContent - Whether the gateway stored the request and response bodies. It never stores bodies for safeguard review requests, even when content logging is enabled.
 	HasContent bool `json:"has_content"`
 	// Content - The request and response bodies. Only returned when requested with include_content and still stored.
 	Content *AiGatewayInferenceLogsGetOutputContent `json:"content,omitempty"`

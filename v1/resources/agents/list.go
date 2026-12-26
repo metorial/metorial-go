@@ -29,6 +29,8 @@ type AgentsListOutputItems struct {
 	CreatedAt time.Time `json:"created_at"`
 	// UpdatedAt - Last update time.
 	UpdatedAt time.Time `json:"updated_at"`
+	// LastConnectedAt - When any instance of this agent last connected. `null` if none has.
+	LastConnectedAt *time.Time `json:"last_connected_at,omitempty"`
 	// ArchivedAt - When this was archived. `null` while active.
 	ArchivedAt *time.Time `json:"archived_at,omitempty"`
 }
@@ -103,6 +105,12 @@ type AgentsListQuery struct {
 	Type *any `json:"type,omitempty"`
 	// Id - Only return agents with one of these IDs.
 	Id *any `json:"id,omitempty"`
+	// ActorId - Only return agents used by one of these identity actors.
+	ActorId *any `json:"actor_id,omitempty"`
+	// ConsumerId - Only return agents used by one of these consumers.
+	ConsumerId *any `json:"consumer_id,omitempty"`
+	// ConsumerProfileId - Only return agents used by one of these consumer profiles.
+	ConsumerProfileId *any `json:"consumer_profile_id,omitempty"`
 	// CreatedAt - Only return results whose agent creation time is in this range. Set `gt`, `lt`, or both.
 	CreatedAt *AgentsListQueryCreatedAt `json:"created_at,omitempty"`
 	// UpdatedAt - Only return results whose agent last update time is in this range. Set `gt`, `lt`, or both.
