@@ -15,13 +15,25 @@ func NewSkillsSecurityReviewEndpoint(client *endpoint.Client) *SkillsSecurityRev
 	return &SkillsSecurityReviewEndpoint{client: client}
 }
 
-// Get returns the security review of a skill's latest version. Requests a review if none exists yet.
+// Get returns the security review of a skill's latest version. Reading it does not start a review; request one to do that.
 func (e *SkillsSecurityReviewEndpoint) Get(skillId string) (*securityreview.SkillsSecurityReviewGetOutput, error) {
 	req := &endpoint.Request{
 		Path: []string{"skills", skillId, "security-review"},
 	}
 	var result securityreview.SkillsSecurityReviewGetOutput
 	if err := e.client.Get(req, &result); err != nil {
+		return nil, err
+	}
+	return &result, nil
+}
+
+// Request requests a security review of a skill's latest version. Does nothing if a current review exists or is already on its way.
+func (e *SkillsSecurityReviewEndpoint) Request(skillId string) (*securityreview.SkillsSecurityReviewRequestOutput, error) {
+	req := &endpoint.Request{
+		Path: []string{"skills", skillId, "security-review", "request"},
+	}
+	var result securityreview.SkillsSecurityReviewRequestOutput
+	if err := e.client.Post(req, &result); err != nil {
 		return nil, err
 	}
 	return &result, nil

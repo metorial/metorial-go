@@ -71,6 +71,31 @@ type ProviderDeploymentsSetupSessionsGetOutputAuthMethodOutputSchema struct {
 	Schema map[string]any `json:"schema"`
 }
 
+// ProviderDeploymentsSetupSessionsGetOutputAuthMethodCredentialsSchema - Schema for additional OAuth app configuration fields. `null` when the auth method does not require credential configuration.
+type ProviderDeploymentsSetupSessionsGetOutputAuthMethodCredentialsSchema struct {
+	Type string `json:"type"`
+	// Schema - JSON Schema defining non-sensitive configuration fields for OAuth app credentials.
+	Schema map[string]any `json:"schema"`
+}
+
+// ProviderDeploymentsSetupSessionsGetOutputAuthMethodInputInheritanceSources represents the provider deployments setup sessions get output auth method input inheritance sources type.
+type ProviderDeploymentsSetupSessionsGetOutputAuthMethodInputInheritanceSources struct {
+	// From - Upstream resource that supplies the inherited values.
+	From string `json:"from"`
+	// Fields - Map from target field key to upstream source field key.
+	Fields map[string]string `json:"fields"`
+	// RequiredSourceFields - Source fields that must be defined for this inheritance source to apply.
+	RequiredSourceFields []string `json:"required_source_fields"`
+}
+
+// ProviderDeploymentsSetupSessionsGetOutputAuthMethodInputInheritance represents the provider deployments setup sessions get output auth method input inheritance type.
+type ProviderDeploymentsSetupSessionsGetOutputAuthMethodInputInheritance struct {
+	// Id - Unique ID.
+	Id string `json:"id"`
+	// Sources - Ordered upstream sources tried from highest to lowest precedence.
+	Sources []ProviderDeploymentsSetupSessionsGetOutputAuthMethodInputInheritanceSources `json:"sources"`
+}
+
 // ProviderDeploymentsSetupSessionsGetOutputAuthMethodScopes represents the provider deployments setup sessions get output auth method scopes type.
 type ProviderDeploymentsSetupSessionsGetOutputAuthMethodScopes struct {
 	// Object - String representing the object’s type.
@@ -103,6 +128,10 @@ type ProviderDeploymentsSetupSessionsGetOutputAuthMethod struct {
 	Capabilities map[string]any                                                   `json:"capabilities"`
 	InputSchema  *ProviderDeploymentsSetupSessionsGetOutputAuthMethodInputSchema  `json:"input_schema,omitempty"`
 	OutputSchema *ProviderDeploymentsSetupSessionsGetOutputAuthMethodOutputSchema `json:"output_schema,omitempty"`
+	// CredentialsSchema - Schema for additional OAuth app configuration fields. `null` when the auth method does not require credential configuration.
+	CredentialsSchema *ProviderDeploymentsSetupSessionsGetOutputAuthMethodCredentialsSchema `json:"credentials_schema,omitempty"`
+	// InputInheritance - Rules describing which auth input fields can be inherited from provider configs or OAuth app credentials.
+	InputInheritance []ProviderDeploymentsSetupSessionsGetOutputAuthMethodInputInheritance `json:"input_inheritance"`
 	// Scopes - Available OAuth scopes
 	Scopes *[]ProviderDeploymentsSetupSessionsGetOutputAuthMethodScopes `json:"scopes,omitempty"`
 	// Adapters - Adapter IDs this auth method can be used with
@@ -165,6 +194,12 @@ type ProviderDeploymentsSetupSessionsGetOutputCredentials struct {
 	Scopes *[]string `json:"scopes,omitempty"`
 	// ProviderId - Provider these credentials belong to.
 	ProviderId string `json:"provider_id"`
+	// ProviderAuthMethodId - Authentication method these credentials are linked to. `null` for legacy credentials without a linked method.
+	ProviderAuthMethodId *string `json:"provider_auth_method_id,omitempty"`
+	// AuthMethodKey - Stable key of the linked authentication method. `null` when no method is linked.
+	AuthMethodKey *string `json:"auth_method_key,omitempty"`
+	// Config - Non-sensitive OAuth app configuration values stored on these credentials. `null` when none are configured.
+	Config *map[string]any `json:"config,omitempty"`
 	// CreatedAt - Creation time.
 	CreatedAt time.Time `json:"created_at"`
 	// UpdatedAt - Last update time.
@@ -241,6 +276,12 @@ type ProviderDeploymentsSetupSessionsGetOutputAuthConfigCredentials struct {
 	Scopes *[]string `json:"scopes,omitempty"`
 	// ProviderId - Provider these credentials belong to.
 	ProviderId string `json:"provider_id"`
+	// ProviderAuthMethodId - Authentication method these credentials are linked to. `null` for legacy credentials without a linked method.
+	ProviderAuthMethodId *string `json:"provider_auth_method_id,omitempty"`
+	// AuthMethodKey - Stable key of the linked authentication method. `null` when no method is linked.
+	AuthMethodKey *string `json:"auth_method_key,omitempty"`
+	// Config - Non-sensitive OAuth app configuration values stored on these credentials. `null` when none are configured.
+	Config *map[string]any `json:"config,omitempty"`
 	// CreatedAt - Creation time.
 	CreatedAt time.Time `json:"created_at"`
 	// UpdatedAt - Last update time.
@@ -259,6 +300,31 @@ type ProviderDeploymentsSetupSessionsGetOutputAuthConfigAuthMethodOutputSchema s
 	Type string `json:"type"`
 	// Schema - JSON Schema defining the auth output fields
 	Schema map[string]any `json:"schema"`
+}
+
+// ProviderDeploymentsSetupSessionsGetOutputAuthConfigAuthMethodCredentialsSchema - Schema for additional OAuth app configuration fields. `null` when the auth method does not require credential configuration.
+type ProviderDeploymentsSetupSessionsGetOutputAuthConfigAuthMethodCredentialsSchema struct {
+	Type string `json:"type"`
+	// Schema - JSON Schema defining non-sensitive configuration fields for OAuth app credentials.
+	Schema map[string]any `json:"schema"`
+}
+
+// ProviderDeploymentsSetupSessionsGetOutputAuthConfigAuthMethodInputInheritanceSources represents the provider deployments setup sessions get output auth config auth method input inheritance sources type.
+type ProviderDeploymentsSetupSessionsGetOutputAuthConfigAuthMethodInputInheritanceSources struct {
+	// From - Upstream resource that supplies the inherited values.
+	From string `json:"from"`
+	// Fields - Map from target field key to upstream source field key.
+	Fields map[string]string `json:"fields"`
+	// RequiredSourceFields - Source fields that must be defined for this inheritance source to apply.
+	RequiredSourceFields []string `json:"required_source_fields"`
+}
+
+// ProviderDeploymentsSetupSessionsGetOutputAuthConfigAuthMethodInputInheritance represents the provider deployments setup sessions get output auth config auth method input inheritance type.
+type ProviderDeploymentsSetupSessionsGetOutputAuthConfigAuthMethodInputInheritance struct {
+	// Id - Unique ID.
+	Id string `json:"id"`
+	// Sources - Ordered upstream sources tried from highest to lowest precedence.
+	Sources []ProviderDeploymentsSetupSessionsGetOutputAuthConfigAuthMethodInputInheritanceSources `json:"sources"`
 }
 
 // ProviderDeploymentsSetupSessionsGetOutputAuthConfigAuthMethodScopes represents the provider deployments setup sessions get output auth config auth method scopes type.
@@ -293,6 +359,10 @@ type ProviderDeploymentsSetupSessionsGetOutputAuthConfigAuthMethod struct {
 	Capabilities map[string]any                                                             `json:"capabilities"`
 	InputSchema  *ProviderDeploymentsSetupSessionsGetOutputAuthConfigAuthMethodInputSchema  `json:"input_schema,omitempty"`
 	OutputSchema *ProviderDeploymentsSetupSessionsGetOutputAuthConfigAuthMethodOutputSchema `json:"output_schema,omitempty"`
+	// CredentialsSchema - Schema for additional OAuth app configuration fields. `null` when the auth method does not require credential configuration.
+	CredentialsSchema *ProviderDeploymentsSetupSessionsGetOutputAuthConfigAuthMethodCredentialsSchema `json:"credentials_schema,omitempty"`
+	// InputInheritance - Rules describing which auth input fields can be inherited from provider configs or OAuth app credentials.
+	InputInheritance []ProviderDeploymentsSetupSessionsGetOutputAuthConfigAuthMethodInputInheritance `json:"input_inheritance"`
 	// Scopes - Available OAuth scopes
 	Scopes *[]ProviderDeploymentsSetupSessionsGetOutputAuthConfigAuthMethodScopes `json:"scopes,omitempty"`
 	// Adapters - Adapter IDs this auth method can be used with
@@ -528,7 +598,13 @@ type ProviderDeploymentsSetupSessionsGetOutputConfig struct {
 	// ProviderId - Provider this config belongs to.
 	ProviderId string `json:"provider_id"`
 	// SpecificationId - Specification this config follows.
-	SpecificationId string                                                     `json:"specification_id"`
+	SpecificationId string `json:"specification_id"`
+	// Values - Non-sensitive configuration values. Always `null` for encrypted provider configs.
+	Values *map[string]any `json:"values,omitempty"`
+	// InheritedFromCredentialsId - OAuth credentials from which this config inherits values. `null` when no fields are inherited.
+	InheritedFromCredentialsId *string `json:"inherited_from_credentials_id,omitempty"`
+	// InheritedFields - Map of config fields currently inherited from an upstream resource. `null` when no fields are inherited.
+	InheritedFields *map[string]map[string]any                                 `json:"inherited_fields,omitempty"`
 	Deployment      *ProviderDeploymentsSetupSessionsGetOutputConfigDeployment `json:"deployment,omitempty"`
 	FromVault       *ProviderDeploymentsSetupSessionsGetOutputConfigFromVault  `json:"from_vault,omitempty"`
 	// Access - Resource ownership and access settings.

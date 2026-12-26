@@ -51,7 +51,9 @@ type ConsumersEndpointGetMemberConsumerBody struct {
 
 // ConsumersEndpointCreateMemberSessionBody contains the request body for CreateMemberSession.
 type ConsumersEndpointCreateMemberSessionBody struct {
-	// IntegrationId - Integration to grant the member's consumer profile access to.
+	// ConnectorId - Connector to give the member's consumer profile access to. Pass this or `integration_id`, not both.
+	ConnectorId *string `json:"connector_id,omitempty"`
+	// IntegrationId - Deprecated. Integration to give the member’s consumer profile access to, through the connector that includes only this integration, created when there is none. Pass `connector_id` instead.
 	IntegrationId *string `json:"integration_id,omitempty"`
 }
 

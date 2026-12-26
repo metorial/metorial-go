@@ -121,6 +121,8 @@ type ToolCallsCreateOutputTool struct {
 	Object string `json:"object"`
 	// Id - Unique ID.
 	Id string `json:"id"`
+	// Type - What the provider offers under this key. Only a `tool` can be called by an AI client. `prompt` and `resource_template` are MCP prompts and resources. `protocol_method` is a built-in MCP method, such as listing resources.
+	Type string `json:"type"`
 	// Key - Key used to call the tool over MCP.
 	Key string `json:"key"`
 	// Name - Display name.
@@ -188,7 +190,7 @@ type ToolCallsCreateOutput struct {
 	ToolKey string `json:"tool_key"`
 	// Type - Always `tool_call`.
 	Type string `json:"type"`
-	// Status - `waiting_for_response` until the tool replies.
+	// Status - `waiting_for_response` until the tool replies. `failed` when the call errored or the tool answered with `isError`.
 	Status string `json:"status"`
 	// Source - Whether the client or the provider made the call.
 	Source string `json:"source"`
@@ -210,7 +212,7 @@ type ToolCallsCreateOutput struct {
 	Error                *ToolCallsCreateOutputError                `json:"error,omitempty"`
 	// Input - Input data passed to the tool call. Bodies larger than 16 KB in list responses, or larger than 1 MB when retrieving by ID, are replaced with a session.message.omitted_body object.
 	Input *map[string]any `json:"input,omitempty"`
-	// Output - Output data returned from the tool call. Bodies larger than 16 KB in list responses, or larger than 1 MB when retrieving by ID, are replaced with a session.message.omitted_body object.
+	// Output - What the tool returned: its structured content, the JSON object in a single text result, that text item when it holds no JSON object, or else the whole MCP result. A result with `isError` is always returned whole. Bodies larger than 16 KB in list responses, or larger than 1 MB when retrieving by ID, are replaced with a session.message.omitted_body object.
 	Output *map[string]any `json:"output,omitempty"`
 	// CreatedAt - Creation time.
 	CreatedAt time.Time `json:"created_at"`

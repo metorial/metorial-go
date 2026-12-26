@@ -23,6 +23,14 @@ type AiGatewayConfigGetOutputSettingsFallbacks struct {
 	Enabled bool `json:"enabled"`
 }
 
+// AiGatewayConfigGetOutputSettingsClaude - Claude Desktop model discovery and Claude Auto Mode review.
+type AiGatewayConfigGetOutputSettingsClaude struct {
+	// BackgroundModel - Preferred catalog or virtual model slug for the Haiku tier. `null` when no preference is set.
+	BackgroundModel *string `json:"background_model,omitempty"`
+	// SafeguardsReviewerModel - Reviewer for translated Claude Auto Mode tool calls. Returns `auto` for automatic selection, a catalog chat model slug for a specific reviewer, or `null` when disabled.
+	SafeguardsReviewerModel *string `json:"safeguards_reviewer_model,omitempty"`
+}
+
 // AiGatewayConfigGetOutputSettings - Settings for every request made through the AI gateway
 type AiGatewayConfigGetOutputSettings struct {
 	// ContentLogging - Storing prompts and responses.
@@ -31,6 +39,8 @@ type AiGatewayConfigGetOutputSettings struct {
 	MetorialModels AiGatewayConfigGetOutputSettingsMetorialModels `json:"metorial_models"`
 	// Fallbacks - Provider fallbacks
 	Fallbacks AiGatewayConfigGetOutputSettingsFallbacks `json:"fallbacks"`
+	// Claude - Claude Desktop model discovery and Claude Auto Mode review.
+	Claude AiGatewayConfigGetOutputSettingsClaude `json:"claude"`
 }
 
 // AiGatewayConfigGetOutputPlanLimits represents the ai gateway config get output plan limits type.
@@ -67,7 +77,7 @@ type AiGatewayConfigGetOutputBillingRestriction struct {
 
 // AiGatewayConfigGetOutput represents the ai gateway config get output type.
 type AiGatewayConfigGetOutput struct {
-	// Object - String representing the object's type
+	// Object - String representing the object’s type.
 	Object string `json:"object"`
 	// LogRetentionDays - How many days inference logs (metadata, usage and cost, without content) are kept. Usage timelines are built from these logs, so they reach back no further.
 	LogRetentionDays float64 `json:"log_retention_days"`
@@ -81,7 +91,7 @@ type AiGatewayConfigGetOutput struct {
 	BillingRestriction *AiGatewayConfigGetOutputBillingRestriction `json:"billing_restriction,omitempty"`
 	// InferenceUrl - The base URL to send inference requests to with an AI gateway token, e.g. for OpenAI and Anthropic SDKs. Null when this installation does not expose the gateway publicly.
 	InferenceUrl *string `json:"inference_url,omitempty"`
-	// UpdatedAt - When the configuration was last changed
+	// UpdatedAt - Last update time.
 	UpdatedAt time.Time `json:"updated_at"`
 }
 

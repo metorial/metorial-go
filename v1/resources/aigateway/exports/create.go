@@ -11,6 +11,14 @@ type AiGatewayExportsCreateOutputFilter struct {
 	TokenId []string `json:"token_id"`
 	// ConsumerId - Only requests made with tokens of these consumers
 	ConsumerId []string `json:"consumer_id"`
+	// SessionId - Only requests from one of these sessions.
+	SessionId []string `json:"session_id"`
+	// ConversationId - Only requests from one of these conversations.
+	ConversationId []string `json:"conversation_id"`
+	// RequestClass - Only requests with one of these recorded purposes.
+	RequestClass []string `json:"request_class"`
+	// UnattributedBackground - `true` includes only `auxiliary`, `connection_check` and `title_generation` requests with neither a session ID nor a conversation ID. `false` excludes them. `null` applies no restriction.
+	UnattributedBackground *bool `json:"unattributed_background,omitempty"`
 	// Model - Only requests served by these models, by slug
 	Model []string `json:"model"`
 	// VirtualModelId - Only requests routed by these virtual models
@@ -117,7 +125,7 @@ type AiGatewayExportsCreateOutputFileCreatedBy struct {
 	ConsumerProfile *map[string]any `json:"consumer_profile,omitempty"`
 }
 
-// AiGatewayExportsCreateOutputFile - File the export is written to. Create a file link for it to download the export once it is `completed`. The file expires with the export. `null` if the file was deleted.
+// AiGatewayExportsCreateOutputFile - File the export is written to. Once the export is `completed`, create an export download link to download it. The file expires with the export. `null` if the file was deleted.
 type AiGatewayExportsCreateOutputFile struct {
 	// Object - String representing the object’s type.
 	Object string `json:"object"`
@@ -183,7 +191,7 @@ type AiGatewayExportsCreateOutput struct {
 	Truncated bool `json:"truncated"`
 	// Error - Why the export failed. `null` unless `failed`.
 	Error *string `json:"error,omitempty"`
-	// File - File the export is written to. Create a file link for it to download the export once it is `completed`. The file expires with the export. `null` if the file was deleted.
+	// File - File the export is written to. Once the export is `completed`, create an export download link to download it. The file expires with the export. `null` if the file was deleted.
 	File *AiGatewayExportsCreateOutputFile `json:"file,omitempty"`
 	// CreatedBy - Who created the export
 	CreatedBy AiGatewayExportsCreateOutputCreatedBy `json:"created_by"`
@@ -223,6 +231,14 @@ type AiGatewayExportsCreateBody struct {
 	TokenId *any `json:"token_id,omitempty"`
 	// ConsumerId - Only requests made with tokens of these consumers. Repeat the parameter to match any of several values.
 	ConsumerId *any `json:"consumer_id,omitempty"`
+	// SessionId - Only requests from one of these sessions. Use up to 50 `session_id` values from inference logs.
+	SessionId *any `json:"session_id,omitempty"`
+	// ConversationId - Only requests from one of these conversations. Use up to 50 `conversation_id` values from inference logs.
+	ConversationId *any `json:"conversation_id,omitempty"`
+	// RequestClass - Only requests with one of these recorded purposes. Excludes unclassified requests. Repeat the parameter to match any of several values.
+	RequestClass *any `json:"request_class,omitempty"`
+	// UnattributedBackground - Use `true` for `auxiliary`, `connection_check` and `title_generation` requests with neither a session ID nor a conversation ID. Use `false` to exclude them.
+	UnattributedBackground *bool `json:"unattributed_background,omitempty"`
 	// Model - Only requests served by these models, by slug. Repeat the parameter to match any of several values.
 	Model *any `json:"model,omitempty"`
 	// VirtualModelId - Only requests routed by these virtual models. Repeat the parameter to match any of several values.

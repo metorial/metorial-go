@@ -277,7 +277,7 @@ func (e *AiGatewayVirtualModelsEndpoint) Test(instanceId string, virtualModelId 
 	return &result, nil
 }
 
-// Replay routes the virtual model's most recent logged requests again, through the current definition or a draft, and shows which would be routed differently. Only requests whose content was logged are replayed. Logged decision model answers are reused while the signals are unchanged; otherwise the decision model is called and billed.
+// Replay routes the virtual model's most recent logged requests again, through the current definition or a draft, and shows which would be routed differently. Only requests whose content was logged are replayed. Logged decision model answers are reused while the signals are unchanged; otherwise the decision model is called and billed. Requires access to inference logs.
 func (e *AiGatewayVirtualModelsEndpoint) Replay(instanceId string, virtualModelId string, body *AiGatewayVirtualModelsEndpointReplayBody) (*virtualmodels.AiGatewayVirtualModelsReplayOutput, error) {
 	req := &endpoint.Request{
 		Path: []string{"instances", instanceId, "ai-gateway", "virtual-models", virtualModelId, "replay"},

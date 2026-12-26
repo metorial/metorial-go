@@ -43,6 +43,18 @@ type ProviderDeploymentsAuthConfigsImportsEndpointListParams struct {
 	UpdatedAt *map[string]any `json:"updated_at,omitempty"`
 }
 
+// ProviderDeploymentsAuthConfigsImportsEndpointGetSchemaParams contains optional query parameters for GetSchema.
+type ProviderDeploymentsAuthConfigsImportsEndpointGetSchemaParams struct {
+	// ProviderId - Provider to resolve the schema for.
+	ProviderId *string `json:"provider_id,omitempty"`
+	// ProviderDeploymentId - Deployment to resolve the schema for.
+	ProviderDeploymentId *string `json:"provider_deployment_id,omitempty"`
+	// ProviderAuthConfigId - Auth config to resolve the schema for.
+	ProviderAuthConfigId *string `json:"provider_auth_config_id,omitempty"`
+	// ProviderAuthMethodId - Auth method to resolve the schema for.
+	ProviderAuthMethodId *string `json:"provider_auth_method_id,omitempty"`
+}
+
 // ProviderDeploymentsAuthConfigsImportsEndpointCreateBody contains the request body for Create.
 type ProviderDeploymentsAuthConfigsImportsEndpointCreateBody struct {
 	// ProviderId - Provider the imported credentials belong to.
@@ -59,18 +71,6 @@ type ProviderDeploymentsAuthConfigsImportsEndpointCreateBody struct {
 	Metadata *map[string]any `json:"metadata,omitempty"`
 	// Value - The credential data to import
 	Value map[string]any `json:"value"`
-}
-
-// ProviderDeploymentsAuthConfigsImportsEndpointGetSchemaParams contains optional query parameters for GetSchema.
-type ProviderDeploymentsAuthConfigsImportsEndpointGetSchemaParams struct {
-	// ProviderId - Provider to resolve the schema for.
-	ProviderId *string `json:"provider_id,omitempty"`
-	// ProviderDeploymentId - Deployment to resolve the schema for.
-	ProviderDeploymentId *string `json:"provider_deployment_id,omitempty"`
-	// ProviderAuthConfigId - Auth config to resolve the schema for.
-	ProviderAuthConfigId *string `json:"provider_auth_config_id,omitempty"`
-	// ProviderAuthMethodId - Auth method to resolve the schema for.
-	ProviderAuthMethodId *string `json:"provider_auth_method_id,omitempty"`
 }
 
 // List returns a paginated list of provider auth imports.
@@ -90,31 +90,6 @@ func (e *ProviderDeploymentsAuthConfigsImportsEndpoint) List(instanceId string, 
 	return &result, nil
 }
 
-// Get retrieves a specific provider auth import by ID.
-func (e *ProviderDeploymentsAuthConfigsImportsEndpoint) Get(instanceId string, providerAuthImportId string) (*imports.ProviderDeploymentsAuthConfigsImportsGetOutput, error) {
-	req := &endpoint.Request{
-		Path: []string{"instances", instanceId, "provider-auth-config-imports", providerAuthImportId},
-	}
-	var result imports.ProviderDeploymentsAuthConfigsImportsGetOutput
-	if err := e.client.Get(req, &result); err != nil {
-		return nil, err
-	}
-	return &result, nil
-}
-
-// Create imports existing authentication credentials into Metorial.
-func (e *ProviderDeploymentsAuthConfigsImportsEndpoint) Create(instanceId string, body *ProviderDeploymentsAuthConfigsImportsEndpointCreateBody) (*imports.ProviderDeploymentsAuthConfigsImportsCreateOutput, error) {
-	req := &endpoint.Request{
-		Path: []string{"instances", instanceId, "provider-auth-config-imports"},
-		Body: body,
-	}
-	var result imports.ProviderDeploymentsAuthConfigsImportsCreateOutput
-	if err := e.client.Post(req, &result); err != nil {
-		return nil, err
-	}
-	return &result, nil
-}
-
 // GetSchema retrieves the JSON Schema for importing authentication credentials.
 func (e *ProviderDeploymentsAuthConfigsImportsEndpoint) GetSchema(instanceId string, params *ProviderDeploymentsAuthConfigsImportsEndpointGetSchemaParams) (*imports.ProviderDeploymentsAuthConfigsImportsGetSchemaOutput, error) {
 	var query map[string]any
@@ -127,6 +102,31 @@ func (e *ProviderDeploymentsAuthConfigsImportsEndpoint) GetSchema(instanceId str
 	}
 	var result imports.ProviderDeploymentsAuthConfigsImportsGetSchemaOutput
 	if err := e.client.Get(req, &result); err != nil {
+		return nil, err
+	}
+	return &result, nil
+}
+
+// Get retrieves a specific provider auth import by ID.
+func (e *ProviderDeploymentsAuthConfigsImportsEndpoint) Get(instanceId string, providerAuthImportId string) (*imports.ProviderDeploymentsAuthConfigsImportsGetOutput, error) {
+	req := &endpoint.Request{
+		Path: []string{"instances", instanceId, "provider-auth-config-imports", providerAuthImportId},
+	}
+	var result imports.ProviderDeploymentsAuthConfigsImportsGetOutput
+	if err := e.client.Get(req, &result); err != nil {
+		return nil, err
+	}
+	return &result, nil
+}
+
+// Create imports existing authentication credentials into Metorial. The project must explicitly enable auth config imports.
+func (e *ProviderDeploymentsAuthConfigsImportsEndpoint) Create(instanceId string, body *ProviderDeploymentsAuthConfigsImportsEndpointCreateBody) (*imports.ProviderDeploymentsAuthConfigsImportsCreateOutput, error) {
+	req := &endpoint.Request{
+		Path: []string{"instances", instanceId, "provider-auth-config-imports"},
+		Body: body,
+	}
+	var result imports.ProviderDeploymentsAuthConfigsImportsCreateOutput
+	if err := e.client.Post(req, &result); err != nil {
 		return nil, err
 	}
 	return &result, nil

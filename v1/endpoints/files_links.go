@@ -39,7 +39,7 @@ type FilesLinksEndpointCreateBody struct {
 	ExpiresAt *string `json:"expires_at,omitempty"`
 }
 
-// List returns a paginated list of file links.
+// List returns a paginated list of file links. Links to files written by exports are left out.
 func (e *FilesLinksEndpoint) List(params *FilesLinksEndpointListParams) (*links.FilesLinksListOutput, error) {
 	var query map[string]any
 	if params != nil {
@@ -56,7 +56,7 @@ func (e *FilesLinksEndpoint) List(params *FilesLinksEndpointListParams) (*links.
 	return &result, nil
 }
 
-// Get retrieves a file link.
+// Get retrieves a file link. Links to files written by exports are not found here.
 func (e *FilesLinksEndpoint) Get(linkId string) (*links.FilesLinksGetOutput, error) {
 	req := &endpoint.Request{
 		Path: []string{"file-links", linkId},
@@ -68,7 +68,7 @@ func (e *FilesLinksEndpoint) Get(linkId string) (*links.FilesLinksGetOutput, err
 	return &result, nil
 }
 
-// Create creates a link for a file.
+// Create creates a link for a file. Files written by exports cannot be linked here; create a download link through the export instead.
 func (e *FilesLinksEndpoint) Create(body *FilesLinksEndpointCreateBody) (*links.FilesLinksCreateOutput, error) {
 	req := &endpoint.Request{
 		Path: []string{"file-links"},

@@ -65,6 +65,8 @@ type ProviderDeploymentsSetupSessionsEndpointCreateBody struct {
 	ProviderAuthMethodId *string `json:"provider_auth_method_id,omitempty"`
 	// ProviderAuthCredentialsId - Optional OAuth app credentials to use instead of defaults
 	ProviderAuthCredentialsId *string `json:"provider_auth_credentials_id,omitempty"`
+	// ProviderConfigId - Existing provider config to bind to this setup session so its values are reused and inherited by auth inputs.
+	ProviderConfigId *string `json:"provider_config_id,omitempty"`
 	// IdentityId - Optional identity to link this setup session to
 	IdentityId *string `json:"identity_id,omitempty"`
 	// ConsumerId - Optional consumer to link this setup session to

@@ -60,7 +60,7 @@ type IntegrationsEndpointCreateBody struct {
 	CanAttachCustomProviderConfig *bool `json:"can_attach_custom_provider_config,omitempty"`
 	// CanOverrideToolFilters - Lets integration instances ignore the integration tool filters.
 	CanOverrideToolFilters *bool `json:"can_override_tool_filters,omitempty"`
-	// EnableCallbackTools - Makes callback event tools available for this integration.
+	// EnableCallbackTools - Reserved for callback event tools, which are currently unavailable. Has no effect.
 	EnableCallbackTools *bool `json:"enable_callback_tools,omitempty"`
 }
 
@@ -80,7 +80,7 @@ type IntegrationsEndpointUpdateBody struct {
 	CanAttachCustomProviderConfig *bool `json:"can_attach_custom_provider_config,omitempty"`
 	// CanOverrideToolFilters - Lets integration instances ignore the integration tool filters.
 	CanOverrideToolFilters *bool `json:"can_override_tool_filters,omitempty"`
-	// EnableCallbackTools - Makes callback event tools available for this integration.
+	// EnableCallbackTools - Reserved for callback event tools, which are currently unavailable. Has no effect.
 	EnableCallbackTools *bool `json:"enable_callback_tools,omitempty"`
 }
 

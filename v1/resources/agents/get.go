@@ -29,6 +29,8 @@ type AgentsGetOutput struct {
 	CreatedAt time.Time `json:"created_at"`
 	// UpdatedAt - Last update time.
 	UpdatedAt time.Time `json:"updated_at"`
+	// LastConnectedAt - When any instance of this agent last connected. `null` if none has.
+	LastConnectedAt *time.Time `json:"last_connected_at,omitempty"`
 	// ArchivedAt - When this was archived. `null` while active.
 	ArchivedAt *time.Time `json:"archived_at,omitempty"`
 }

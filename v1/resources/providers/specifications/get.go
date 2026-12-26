@@ -33,6 +33,8 @@ type ProvidersSpecificationsGetOutputTools struct {
 	Object string `json:"object"`
 	// Id - Unique ID.
 	Id string `json:"id"`
+	// Type - What the provider offers under this key. Only a `tool` can be called by an AI client. `prompt` and `resource_template` are MCP prompts and resources. `protocol_method` is a built-in MCP method, such as listing resources.
+	Type string `json:"type"`
 	// Key - Key used to call the tool over MCP.
 	Key string `json:"key"`
 	// Name - Display name.
@@ -90,6 +92,31 @@ type ProvidersSpecificationsGetOutputAuthMethodsOutputSchema struct {
 	Schema map[string]any `json:"schema"`
 }
 
+// ProvidersSpecificationsGetOutputAuthMethodsCredentialsSchema - Schema for additional OAuth app configuration fields. `null` when the auth method does not require credential configuration.
+type ProvidersSpecificationsGetOutputAuthMethodsCredentialsSchema struct {
+	Type string `json:"type"`
+	// Schema - JSON Schema defining non-sensitive configuration fields for OAuth app credentials.
+	Schema map[string]any `json:"schema"`
+}
+
+// ProvidersSpecificationsGetOutputAuthMethodsInputInheritanceSources represents the providers specifications get output auth methods input inheritance sources type.
+type ProvidersSpecificationsGetOutputAuthMethodsInputInheritanceSources struct {
+	// From - Upstream resource that supplies the inherited values.
+	From string `json:"from"`
+	// Fields - Map from target field key to upstream source field key.
+	Fields map[string]string `json:"fields"`
+	// RequiredSourceFields - Source fields that must be defined for this inheritance source to apply.
+	RequiredSourceFields []string `json:"required_source_fields"`
+}
+
+// ProvidersSpecificationsGetOutputAuthMethodsInputInheritance represents the providers specifications get output auth methods input inheritance type.
+type ProvidersSpecificationsGetOutputAuthMethodsInputInheritance struct {
+	// Id - Unique ID.
+	Id string `json:"id"`
+	// Sources - Ordered upstream sources tried from highest to lowest precedence.
+	Sources []ProvidersSpecificationsGetOutputAuthMethodsInputInheritanceSources `json:"sources"`
+}
+
 // ProvidersSpecificationsGetOutputAuthMethodsScopes represents the providers specifications get output auth methods scopes type.
 type ProvidersSpecificationsGetOutputAuthMethodsScopes struct {
 	// Object - String representing the object’s type.
@@ -122,6 +149,10 @@ type ProvidersSpecificationsGetOutputAuthMethods struct {
 	Capabilities map[string]any                                           `json:"capabilities"`
 	InputSchema  *ProvidersSpecificationsGetOutputAuthMethodsInputSchema  `json:"input_schema,omitempty"`
 	OutputSchema *ProvidersSpecificationsGetOutputAuthMethodsOutputSchema `json:"output_schema,omitempty"`
+	// CredentialsSchema - Schema for additional OAuth app configuration fields. `null` when the auth method does not require credential configuration.
+	CredentialsSchema *ProvidersSpecificationsGetOutputAuthMethodsCredentialsSchema `json:"credentials_schema,omitempty"`
+	// InputInheritance - Rules describing which auth input fields can be inherited from provider configs or OAuth app credentials.
+	InputInheritance []ProvidersSpecificationsGetOutputAuthMethodsInputInheritance `json:"input_inheritance"`
 	// Scopes - Available OAuth scopes
 	Scopes *[]ProvidersSpecificationsGetOutputAuthMethodsScopes `json:"scopes,omitempty"`
 	// Adapters - Adapter IDs this auth method can be used with

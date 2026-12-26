@@ -8,7 +8,7 @@ import (
 type ConsumersCreateMemberSessionOutput struct {
 	// AccessToken - Short-lived credential for the member's own consumer profile.
 	AccessToken string `json:"access_token"`
-	// CatalogItemId - Provider template created for the given integration. Omitted without one.
+	// CatalogItemId - Connector the member’s consumer profile has access to. Omitted without `connector_id` or `integration_id`.
 	CatalogItemId *string `json:"catalog_item_id,omitempty"`
 }
 
@@ -28,7 +28,9 @@ func MapConsumersCreateMemberSessionOutputToJSON(v *ConsumersCreateMemberSession
 
 // ConsumersCreateMemberSessionBody represents the consumers create member session body type.
 type ConsumersCreateMemberSessionBody struct {
-	// IntegrationId - Integration to grant the member's consumer profile access to.
+	// ConnectorId - Connector to give the member's consumer profile access to. Pass this or `integration_id`, not both.
+	ConnectorId *string `json:"connector_id,omitempty"`
+	// IntegrationId - Deprecated. Integration to give the member’s consumer profile access to, through the connector that includes only this integration, created when there is none. Pass `connector_id` instead.
 	IntegrationId *string `json:"integration_id,omitempty"`
 }
 

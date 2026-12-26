@@ -155,7 +155,7 @@ func (e *MagicMcpTokensEndpoint) AddGroups(instanceId string, magicMcpTokenId st
 	return &result, nil
 }
 
-// RemoveGroups removes groups from a magic MCP token.
+// RemoveGroups removes groups from a magic MCP token. The token must keep at least one group.
 func (e *MagicMcpTokensEndpoint) RemoveGroups(instanceId string, magicMcpTokenId string, body *MagicMcpTokensEndpointRemoveGroupsBody) (*magicmcptokens.MagicMcpTokensRemoveGroupsOutput, error) {
 	req := &endpoint.Request{
 		Path: []string{"instances", instanceId, "magic-mcp-tokens", magicMcpTokenId, "remove-groups"},
