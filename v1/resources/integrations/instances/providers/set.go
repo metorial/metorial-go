@@ -2,6 +2,7 @@ package providers
 
 import (
 	"encoding/json"
+	"github.com/metorial/metorial-go/v1/nullable"
 	"time"
 )
 
@@ -221,8 +222,8 @@ type IntegrationsInstancesProvidersSetBody struct {
 	ProviderDeploymentId *string `json:"provider_deployment_id,omitempty"`
 	// ProviderConfigId - Provider config to run with. Omitted keeps the current one, or the shared config when none exists.
 	ProviderConfigId *string `json:"provider_config_id,omitempty"`
-	// ProviderAuthConfigId - Credentials to run with. Omitted keeps the current ones.
-	ProviderAuthConfigId *string `json:"provider_auth_config_id,omitempty"`
+	// ProviderAuthConfigId - Credentials to run with. Omitted keeps the current ones. `null` uses the deployment’s default ones.
+	ProviderAuthConfigId *nullable.Nullable[string] `json:"provider_auth_config_id,omitempty"`
 	// ToolFilters - Limits which tools the provider can call. Omitted allows all tools.
 	ToolFilters *any `json:"tool_filters,omitempty"`
 	// IsOverrideToolFilter - Replaces the integration tool filters instead of combining with them.

@@ -173,8 +173,12 @@ type SessionsDeleteOutput struct {
 	ConnectionState string `json:"connection_state"`
 	// ConnectionUrl - MCP connection URL for this session.
 	ConnectionUrl string `json:"connection_url"`
-	// ClientSecret - Secret for scoped client access. `null` when the caller cannot use this session.
+	// ClientSecret - Secret for scoped client access. Requires the `instance.provider.session:write` scope. `null` when you lack that scope or cannot use this session.
 	ClientSecret *string `json:"client_secret,omitempty"`
+	// ToolMode - How clients get tools. `tools` lists every tool. `hybrid_readonly` and `hybrid` also list tools to search tools and run code; code can call read-only tools or every tool. `code` lists only the search and code tools.
+	ToolMode string `json:"tool_mode"`
+	// AllowClientToolMode - Whether clients can choose another mode for their connection by adding `?tool_mode=<mode>` to the connection URL.
+	AllowClientToolMode bool `json:"allow_client_tool_mode"`
 	// Usage - Usage statistics.
 	Usage SessionsDeleteOutputUsage `json:"usage"`
 	// Providers - Providers connected to this session.

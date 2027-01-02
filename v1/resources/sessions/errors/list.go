@@ -21,6 +21,8 @@ type SessionsErrorsListOutputItems struct {
 	Status string `json:"status"`
 	// SessionId - Session the error occurred in.
 	SessionId string `json:"session_id"`
+	// SessionProviderId - Session provider the error belongs to. `null` when there is none, and for older errors.
+	SessionProviderId *string `json:"session_provider_id,omitempty"`
 	// ProviderRunId - Provider run the error belongs to. `null` when there is none.
 	ProviderRunId *string `json:"provider_run_id,omitempty"`
 	// ConnectionId - Connection the error belongs to. `null` when there is none.

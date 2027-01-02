@@ -2,6 +2,7 @@ package consumergroups
 
 import (
 	"encoding/json"
+	"github.com/metorial/metorial-go/v1/nullable"
 	"time"
 )
 
@@ -43,8 +44,8 @@ func MapPortalsConsumerGroupsUpdateOutputToJSON(v *PortalsConsumerGroupsUpdateOu
 type PortalsConsumerGroupsUpdateBody struct {
 	// Name - Display name.
 	Name *string `json:"name,omitempty"`
-	// Description - Free-text description.
-	Description *string `json:"description,omitempty"`
+	// Description - Free-text description. `null` clears it.
+	Description *nullable.Nullable[string] `json:"description,omitempty"`
 	// IsDefault - Whether this is a default group on the portal.
 	IsDefault *bool `json:"is_default,omitempty"`
 }

@@ -2,6 +2,7 @@ package management
 
 import (
 	"github.com/metorial/metorial-go/v1/internal/endpoint"
+	"github.com/metorial/metorial-go/v1/nullable"
 	"github.com/metorial/metorial-go/v1/resources/providerdeployments/configs"
 )
 
@@ -63,10 +64,12 @@ type ProviderDeploymentsConfigsEndpointListParams struct {
 
 // ProviderDeploymentsConfigsEndpointCreateBody contains the request body for Create.
 type ProviderDeploymentsConfigsEndpointCreateBody struct {
-	// ProviderId - Provider to create the config for.
+	// ProviderId - ID or slug of the provider to create the config for.
 	ProviderId string `json:"provider_id"`
 	// ProviderDeploymentId - Deployment the config is locked to.
 	ProviderDeploymentId *string `json:"provider_deployment_id,omitempty"`
+	// ProviderAuthCredentialsId - OAuth credentials from which matching configuration fields are inherited when omitted from `value`.
+	ProviderAuthCredentialsId *string `json:"provider_auth_credentials_id,omitempty"`
 	// Name - Display name.
 	Name *string `json:"name,omitempty"`
 	// Description - Free-text description.
@@ -83,14 +86,18 @@ type ProviderDeploymentsConfigsEndpointCreateBody struct {
 
 // ProviderDeploymentsConfigsEndpointUpdateBody contains the request body for Update.
 type ProviderDeploymentsConfigsEndpointUpdateBody struct {
-	// Name - Display name.
-	Name *string `json:"name,omitempty"`
-	// Description - Free-text description.
-	Description *string `json:"description,omitempty"`
-	// Metadata - Custom data to identify or organize the provider config. Replaces existing metadata.
-	Metadata *map[string]any `json:"metadata,omitempty"`
+	// Name - Display name. `null` clears it.
+	Name *nullable.Nullable[string] `json:"name,omitempty"`
+	// Description - Free-text description. `null` clears it.
+	Description *nullable.Nullable[string] `json:"description,omitempty"`
+	// Metadata - Custom data to identify or organize the provider config. Replaces existing metadata. `null` clears it.
+	Metadata *nullable.Nullable[map[string]any] `json:"metadata,omitempty"`
 	// ToolFilters - Limits which tools the provider can call. Omitted allows all tools.
 	ToolFilters *any `json:"tool_filters,omitempty"`
+	// Value - Replacement configuration values for plain-visibility configs. Rejected for encrypted configs. Updating values asynchronously propagates inherited fields to downstream auth configs.
+	Value *map[string]any `json:"value,omitempty"`
+	// DetachInheritedFields - Field keys to stop inheriting from upstream OAuth credentials while keeping their current values.
+	DetachInheritedFields *[]string `json:"detach_inherited_fields,omitempty"`
 }
 
 // ProviderDeploymentsConfigsEndpointGetConfigSchemaParams contains optional query parameters for GetConfigSchema.

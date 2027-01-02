@@ -11,6 +11,10 @@ type SessionsConnectionsGetOutputUsage struct {
 	TotalProductiveClientMessageCount float64 `json:"total_productive_client_message_count"`
 	// TotalProductiveProviderMessageCount - Total productive provider messages
 	TotalProductiveProviderMessageCount float64 `json:"total_productive_provider_message_count"`
+	// FlowBlockedCallCount - Tool calls a connector flow stopped before they reached the provider.
+	FlowBlockedCallCount float64 `json:"flow_blocked_call_count"`
+	// FlowFlaggedCallCount - Tool calls a connector flow let through where its guards reported findings.
+	FlowFlaggedCallCount float64 `json:"flow_flagged_call_count"`
 }
 
 // SessionsConnectionsGetOutputMcp - MCP connection details
@@ -77,6 +81,8 @@ type SessionsConnectionsGetOutput struct {
 	ConnectionState string `json:"connection_state"`
 	// Transport - Transport protocol used
 	Transport string `json:"transport"`
+	// ToolMode - Mode the connection used, `null` when unknown. `tools` lists every tool. `hybrid_readonly` and `hybrid` also list tools to search tools and run code; code can call read-only tools or every tool. `code` lists only the search and code tools.
+	ToolMode *string `json:"tool_mode,omitempty"`
 	// Usage - Usage statistics
 	Usage SessionsConnectionsGetOutputUsage `json:"usage"`
 	// Mcp - MCP connection details

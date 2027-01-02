@@ -2,6 +2,7 @@ package magicmcpgroups
 
 import (
 	"encoding/json"
+	"github.com/metorial/metorial-go/v1/nullable"
 	"time"
 )
 
@@ -45,8 +46,8 @@ func MapMagicMcpGroupsUpdateOutputToJSON(v *MagicMcpGroupsUpdateOutput) ([]byte,
 type MagicMcpGroupsUpdateBody struct {
 	// Name - Display name.
 	Name *string `json:"name,omitempty"`
-	// Description - Free-text description.
-	Description *string `json:"description,omitempty"`
+	// Description - Free-text description. `null` clears it.
+	Description *nullable.Nullable[string] `json:"description,omitempty"`
 	// Metadata - Custom data to identify or organize the group. Replaces existing metadata.
 	Metadata *map[string]any `json:"metadata,omitempty"`
 }

@@ -31,7 +31,7 @@ type PortalsAccessRequestsUpdateOutputTargetProviderTemplate struct {
 	Description *string `json:"description,omitempty"`
 	// Metadata - Custom data you attach to identify or organize this record.
 	Metadata map[string]any `json:"metadata"`
-	// IntegrationId - Integration the template was created from. `null` when it wasn’t created from one.
+	// IntegrationId - First integration of this connector. `null` only while the connector has no integration.
 	IntegrationId *string `json:"integration_id,omitempty"`
 	// CreatedAt - Creation time.
 	CreatedAt time.Time `json:"created_at"`
@@ -45,7 +45,7 @@ type PortalsAccessRequestsUpdateOutputTargetMagicMcpServer struct {
 	Object string `json:"object"`
 	// Id - Unique ID.
 	Id string `json:"id"`
-	// Status - `archived` once the server is deleted.
+	// Status - `disabled` while the project doesn’t allow portal users to create their own servers. `archived` once the server is deleted.
 	Status string `json:"status"`
 	// Name - Display name.
 	Name *string `json:"name,omitempty"`
@@ -75,6 +75,8 @@ type PortalsAccessRequestsUpdateOutput struct {
 	ResolutionMessage *string `json:"resolution_message,omitempty"`
 	// ConsumerProfile - Consumer who requested access.
 	ConsumerProfile PortalsAccessRequestsUpdateOutputConsumerProfile `json:"consumer_profile"`
+	// IntegrationId - Integration the consumer requested access to. `null` when the request is for a magic MCP server.
+	IntegrationId *string `json:"integration_id,omitempty"`
 	// Target - The integration the consumer requested access to.
 	Target PortalsAccessRequestsUpdateOutputTarget `json:"target"`
 	// CreatedAt - Creation time.

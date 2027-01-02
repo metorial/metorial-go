@@ -5,7 +5,7 @@ import (
 	"github.com/metorial/metorial-go/v1/resources/providertemplates"
 )
 
-// ProviderTemplatesEndpoint provides access to a provider template is a consumer-facing view of an integration. It is created from an existing integration.
+// ProviderTemplatesEndpoint provides access to provider templates is the older name of connectors: the same records, with the fields they had before connectors could include several integrations. Use connectors for new code.
 type ProviderTemplatesEndpoint struct {
 	client *endpoint.Client
 }
@@ -29,7 +29,7 @@ type ProviderTemplatesEndpointListParams struct {
 	Order *string `json:"order,omitempty"`
 	// Id - Only return provider templates with one of these IDs.
 	Id *any `json:"id,omitempty"`
-	// IntegrationId - Only return provider templates for one of these integrations.
+	// IntegrationId - Only return provider templates that include one of these integrations.
 	IntegrationId *any `json:"integration_id,omitempty"`
 	// Search - Search provider templates by name or description.
 	Search *string `json:"search,omitempty"`
@@ -39,11 +39,11 @@ type ProviderTemplatesEndpointListParams struct {
 
 // ProviderTemplatesEndpointCreateBody contains the request body for Create.
 type ProviderTemplatesEndpointCreateBody struct {
-	// Name - Display name for the provider template.
-	Name string `json:"name"`
-	// Description - Free-text description.
+	// Name - Ignored. The name is read from the integration.
+	Name *string `json:"name,omitempty"`
+	// Description - Ignored. The description is read from the integration.
 	Description *string `json:"description,omitempty"`
-	// Metadata - Custom data to identify or organize the provider template.
+	// Metadata - Ignored. Metadata is read from the integration.
 	Metadata *map[string]any `json:"metadata,omitempty"`
 	// IntegrationId - Integration the template is created from.
 	IntegrationId string `json:"integration_id"`
@@ -51,12 +51,14 @@ type ProviderTemplatesEndpointCreateBody struct {
 
 // ProviderTemplatesEndpointUpdateBody contains the request body for Update.
 type ProviderTemplatesEndpointUpdateBody struct {
-	// Name - Display name for the provider template.
+	// Name - Display name.
 	Name *string `json:"name,omitempty"`
 	// Description - Free-text description.
 	Description *string `json:"description,omitempty"`
-	// Metadata - Custom data to identify or organize the provider template. Replaces existing metadata.
+	// Metadata - Custom data to identify or organize the record.
 	Metadata *map[string]any `json:"metadata,omitempty"`
+	// AllowPersonalConnections - When `false`, consumers can no longer connect their own accounts and use the default service account instead. Requires a default service account. Existing personal accounts keep working.
+	AllowPersonalConnections *bool `json:"allow_personal_connections,omitempty"`
 }
 
 // List returns a paginated list of provider templates.
@@ -88,7 +90,7 @@ func (e *ProviderTemplatesEndpoint) Get(providerTemplateId string) (*providertem
 	return &result, nil
 }
 
-// Create creates a provider template from an existing integration.
+// Create deprecated. Creates a connector that includes one integration. Its name, description and metadata come from the integration. Each call creates a new one.
 func (e *ProviderTemplatesEndpoint) Create(body *ProviderTemplatesEndpointCreateBody) (*providertemplates.ProviderTemplatesCreateOutput, error) {
 	req := &endpoint.Request{
 		Path: []string{"provider-templates"},

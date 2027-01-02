@@ -19,8 +19,12 @@ type ProviderTemplatesGetOutput struct {
 	Description *string `json:"description,omitempty"`
 	// Metadata - Custom data you attach to identify or organize this record.
 	Metadata map[string]any `json:"metadata"`
-	// IntegrationId - Integration the template was created from. `null` when it wasn’t created from one.
+	// IntegrationId - First integration of this connector. See `integration_ids` for every integration it includes.
 	IntegrationId *string `json:"integration_id,omitempty"`
+	// IntegrationIds - Every integration this connector includes, in order.
+	IntegrationIds []string `json:"integration_ids"`
+	// AllowPersonalConnections - When `true`, consumers can connect their own accounts. When `false`, they use the template’s service accounts instead.
+	AllowPersonalConnections bool `json:"allow_personal_connections"`
 	// CreatedAt - Creation time.
 	CreatedAt time.Time `json:"created_at"`
 	// UpdatedAt - Last update time.

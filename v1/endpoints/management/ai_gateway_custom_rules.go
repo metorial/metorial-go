@@ -43,6 +43,8 @@ type AiGatewayCustomRulesEndpointUpdateBody struct {
 	TokenId *string `json:"token_id,omitempty"`
 	// ConsumerId - Required for scope `consumer`.
 	ConsumerId *string `json:"consumer_id,omitempty"`
+	// ExpectedUpdatedAt - Pass the custom ruleset’s `updated_at` to reject the update with a 409 conflict if the ruleset changed or is missing. Omit to skip this check.
+	ExpectedUpdatedAt *string `json:"expected_updated_at,omitempty"`
 	// Config - The rules to change. Each section you send replaces that section as a whole, `null` removes it, and sections you omit stay as they are.
 	Config map[string]any `json:"config"`
 }

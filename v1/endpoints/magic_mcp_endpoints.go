@@ -2,6 +2,7 @@ package endpoints
 
 import (
 	"github.com/metorial/metorial-go/v1/internal/endpoint"
+	"github.com/metorial/metorial-go/v1/nullable"
 	"github.com/metorial/metorial-go/v1/resources/magicmcpendpoints"
 )
 
@@ -63,10 +64,10 @@ type MagicMcpEndpointsEndpointCreateBody struct {
 
 // MagicMcpEndpointsEndpointUpdateBody contains the request body for Update.
 type MagicMcpEndpointsEndpointUpdateBody struct {
-	// Name - Display name.
-	Name *string `json:"name,omitempty"`
-	// Description - Free-text description.
-	Description *string `json:"description,omitempty"`
+	// Name - Display name. `null` clears it.
+	Name *nullable.Nullable[string] `json:"name,omitempty"`
+	// Description - Free-text description. `null` clears it.
+	Description *nullable.Nullable[string] `json:"description,omitempty"`
 	// Metadata - Custom data to identify or organize the endpoint. Replaces existing metadata.
 	Metadata *map[string]any `json:"metadata,omitempty"`
 	// EnableSkillEditing - Expose skill editing tools on this endpoint so the connecting consumer can read and edit the skills they have access to. Only connections authenticated with a magic MCP token bound to a single consumer get the tools; connections using a publishable key do not. Requires skills to be enabled for the instance and consumer skill editing to be allowed for the project. The tools disappear if either is turned off later.

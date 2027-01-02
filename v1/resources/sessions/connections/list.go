@@ -11,6 +11,10 @@ type SessionsConnectionsListOutputItemsUsage struct {
 	TotalProductiveClientMessageCount float64 `json:"total_productive_client_message_count"`
 	// TotalProductiveProviderMessageCount - Total productive provider messages
 	TotalProductiveProviderMessageCount float64 `json:"total_productive_provider_message_count"`
+	// FlowBlockedCallCount - Tool calls a connector flow stopped before they reached the provider.
+	FlowBlockedCallCount float64 `json:"flow_blocked_call_count"`
+	// FlowFlaggedCallCount - Tool calls a connector flow let through where its guards reported findings.
+	FlowFlaggedCallCount float64 `json:"flow_flagged_call_count"`
 }
 
 // SessionsConnectionsListOutputItemsMcp - MCP connection details
@@ -77,6 +81,8 @@ type SessionsConnectionsListOutputItems struct {
 	ConnectionState string `json:"connection_state"`
 	// Transport - Transport protocol used
 	Transport string `json:"transport"`
+	// ToolMode - Mode the connection used, `null` when unknown. `tools` lists every tool. `hybrid_readonly` and `hybrid` also list tools to search tools and run code; code can call read-only tools or every tool. `code` lists only the search and code tools.
+	ToolMode *string `json:"tool_mode,omitempty"`
 	// Usage - Usage statistics
 	Usage SessionsConnectionsListOutputItemsUsage `json:"usage"`
 	// Mcp - MCP connection details
@@ -182,6 +188,26 @@ type SessionsConnectionsListQuery struct {
 	SessionProviderId *any `json:"session_provider_id,omitempty"`
 	// ParticipantId - Filter by participant ID(s)
 	ParticipantId *any `json:"participant_id,omitempty"`
+	// ConnectorId - Only return connections that used a provider through one of these connectors. With `provider_id`, it must be one of those providers.
+	ConnectorId *any `json:"connector_id,omitempty"`
+	// ProviderId - Filter by provider ID(s)
+	ProviderId *any `json:"provider_id,omitempty"`
+	// ProviderDeploymentId - Filter by provider deployment ID(s)
+	ProviderDeploymentId *any `json:"provider_deployment_id,omitempty"`
+	// ProviderConfigId - Filter by provider config ID(s)
+	ProviderConfigId *any `json:"provider_config_id,omitempty"`
+	// ProviderAuthConfigId - Filter by provider auth config ID(s)
+	ProviderAuthConfigId *any `json:"provider_auth_config_id,omitempty"`
+	// ToolId - Filter by tool ID(s) or key(s)
+	ToolId *any `json:"tool_id,omitempty"`
+	// ConsumerGroupId - Filter by the consumer group of the connected profile
+	ConsumerGroupId *any `json:"consumer_group_id,omitempty"`
+	// Outcome - Only return connections where at least one of these applies. `blocked` and `flagged` refer to calls that a connector flow stopped or reported findings on.
+	Outcome *any `json:"outcome,omitempty"`
+	// ToolMode - Filter by how the client used tools
+	ToolMode *any `json:"tool_mode,omitempty"`
+	// Search - Search by connection or session ID, or by the name of a related agent, consumer, provider, deployment, config or auth config
+	Search *string `json:"search,omitempty"`
 	// CreatedAt - Only return results whose session connection creation time is in this range. Set `gt`, `lt`, or both.
 	CreatedAt *SessionsConnectionsListQueryCreatedAt `json:"created_at,omitempty"`
 	// UpdatedAt - Only return results whose session connection last update time is in this range. Set `gt`, `lt`, or both.

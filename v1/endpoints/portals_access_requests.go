@@ -74,7 +74,7 @@ func (e *PortalsAccessRequestsEndpoint) Get(portalId string, accessRequestId str
 	return &result, nil
 }
 
-// Update approves or rejects a portal access request. Approving with a consumer group grants access through that group.
+// Update approves or rejects a portal access request. Approving through a cost group or a group that grants access to server lookups requires AI Gateway management permission.
 func (e *PortalsAccessRequestsEndpoint) Update(portalId string, accessRequestId string, body *PortalsAccessRequestsEndpointUpdateBody) (*accessrequests.PortalsAccessRequestsUpdateOutput, error) {
 	req := &endpoint.Request{
 		Path: []string{"portals", portalId, "access-requests", accessRequestId},

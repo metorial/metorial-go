@@ -40,7 +40,7 @@ type AiGatewayVirtualModelsTestOutputRouteTrace struct {
 type AiGatewayVirtualModelsTestOutputRouteSkippedModels struct {
 	// Model - The model that was left out
 	Model string `json:"model"`
-	// Reason - Why: the model cannot read images, audio or files, the request exceeds its context window, it cannot call tools, it is not in the catalog, or no provider can serve it
+	// Reason - Why the target was skipped. An unknown price or quality means the gateway lacked the evidence required by the rule.
 	Reason string `json:"reason"`
 }
 
@@ -66,7 +66,7 @@ type AiGatewayVirtualModelsTestOutputRouteDecision struct {
 	LatencyMs float64 `json:"latency_ms"`
 	// InputTokens - The input tokens the decision model read
 	InputTokens float64 `json:"input_tokens"`
-	// CostUsd - What the decision cost, in USD
+	// CostUsd - Recorded cost in USD. Self-hosted calls use your per-call estimate, even on failure. Free or unpriced calls, reused answers and fully forced signals contribute zero.
 	CostUsd float64 `json:"cost_usd"`
 	// Signals - The answer to every signal, keyed by signal name. Rules read them as signals.<name>.<field>. Null if the decision failed.
 	Signals *map[string]any `json:"signals,omitempty"`
@@ -114,7 +114,7 @@ type AiGatewayVirtualModelsTestOutput struct {
 	Route *AiGatewayVirtualModelsTestOutputRoute `json:"route,omitempty"`
 	// Overrides - Request parameters replaced when these models are used
 	Overrides *AiGatewayVirtualModelsTestOutputOverrides `json:"overrides,omitempty"`
-	// Candidates - Where the request would be sent, in the order tried. Nothing is sent to a provider during a test.
+	// Candidates - Generation candidates in the order they would be tried. The test can call a decision model, but generates no completions.
 	Candidates []any `json:"candidates"`
 }
 
@@ -146,9 +146,9 @@ type AiGatewayVirtualModelsTestBodyDefinitionDecisionContext struct {
 
 // AiGatewayVirtualModelsTestBodyDefinitionDecision - The decision model that answers the signals. Required with signals.
 type AiGatewayVirtualModelsTestBodyDefinitionDecision struct {
-	// Model - The decision model that answers the signals
+	// Model - The decision model that answers the signals. self-hosted runs the model of your own self-hosted-decisions connection.
 	Model string `json:"model"`
-	// ConnectionId - The ID of your own provider connection to run the decision model on. Omit to use Metorial's, billed per call.
+	// ConnectionId - The ID of your own provider connection to run the decision model on. Omit to use the instance's default connection for the model, or else Metorial's, billed per call. self-hosted never runs on Metorial's.
 	ConnectionId *string `json:"connection_id,omitempty"`
 	// TimeoutMs - How long to wait for the decision model, in milliseconds. Defaults to 400.
 	TimeoutMs *float64 `json:"timeout_ms,omitempty"`
@@ -164,6 +164,16 @@ type AiGatewayVirtualModelsTestBodyDefinitionRulesModels struct {
 	Model string `json:"model"`
 	// Weight - The relative share of requests this model receives among the listed models. Defaults to 1.
 	Weight *float64 `json:"weight,omitempty"`
+}
+
+// AiGatewayVirtualModelsTestBodyDefinitionRulesOptimization - How to rank models and limit the cost or quality of each attempt. Active optimization disables stickiness and response caching for this virtual model.
+type AiGatewayVirtualModelsTestBodyDefinitionRulesOptimization struct {
+	// Priority - How to select among eligible models. Defaults to weighted. Lowest cost and highest quality use weights to break ties.
+	Priority *string `json:"priority,omitempty"`
+	// MaxEstimatedCostUsd - Maximum estimated cost in USD per attempt, based on uncached input and the output token limit. Models without an estimate are skipped.
+	MaxEstimatedCostUsd *float64 `json:"max_estimated_cost_usd,omitempty"`
+	// MinQuality - Minimum quality score from an approved comparison, from 0 to 100. Models without a current score are skipped.
+	MinQuality *float64 `json:"min_quality,omitempty"`
 }
 
 // AiGatewayVirtualModelsTestBodyDefinitionRulesOverrides - Request parameters to replace when these models are used. Omitted ones keep the request's values.
@@ -182,10 +192,12 @@ type AiGatewayVirtualModelsTestBodyDefinitionRules struct {
 	Id string `json:"id"`
 	// Description - What the rule is for
 	Description *string `json:"description,omitempty"`
-	// When - A CEL expression that selects the rule when it evaluates to true. It can read request (e.g. request.input_tokens, request.has_images, request.tool_count, request.last_user_text), metadata (the x-metorial-metadata header), token (id, consumer_ref, which is the ID of the consumer the token was created for, and metadata), signals and now.
+	// When - A CEL expression that selects the rule when it evaluates to true. It can read request (e.g. request.input_tokens, request.has_images, request.tool_count, request.last_user_text), metadata (the x-metorial-metadata header, except case_code), token (id, consumer_ref, which is the ID of the consumer the token was created for, and metadata except case_code), signals and now.
 	When string `json:"when"`
-	// Models - The models to use, picked by weight. Models that cannot handle a request (images, tools, context size) are skipped and the rest serve as fallbacks.
+	// Models - The models to use, picked by weight unless a routing priority is set. Models that cannot handle a request (images, tools, context size) are skipped and the rest serve as fallbacks.
 	Models []AiGatewayVirtualModelsTestBodyDefinitionRulesModels `json:"models"`
+	// Optimization - How to rank models and limit the cost or quality of each attempt. Active optimization disables stickiness and response caching for this virtual model.
+	Optimization *AiGatewayVirtualModelsTestBodyDefinitionRulesOptimization `json:"optimization,omitempty"`
 	// Overrides - Request parameters to replace when these models are used. Omitted ones keep the request's values.
 	Overrides *AiGatewayVirtualModelsTestBodyDefinitionRulesOverrides `json:"overrides,omitempty"`
 }
@@ -196,6 +208,16 @@ type AiGatewayVirtualModelsTestBodyDefinitionDefaultModels struct {
 	Model string `json:"model"`
 	// Weight - The relative share of requests this model receives among the listed models. Defaults to 1.
 	Weight *float64 `json:"weight,omitempty"`
+}
+
+// AiGatewayVirtualModelsTestBodyDefinitionDefaultOptimization - How to rank models and limit the cost or quality of each attempt. Active optimization disables stickiness and response caching for this virtual model.
+type AiGatewayVirtualModelsTestBodyDefinitionDefaultOptimization struct {
+	// Priority - How to select among eligible models. Defaults to weighted. Lowest cost and highest quality use weights to break ties.
+	Priority *string `json:"priority,omitempty"`
+	// MaxEstimatedCostUsd - Maximum estimated cost in USD per attempt, based on uncached input and the output token limit. Models without an estimate are skipped.
+	MaxEstimatedCostUsd *float64 `json:"max_estimated_cost_usd,omitempty"`
+	// MinQuality - Minimum quality score from an approved comparison, from 0 to 100. Models without a current score are skipped.
+	MinQuality *float64 `json:"min_quality,omitempty"`
 }
 
 // AiGatewayVirtualModelsTestBodyDefinitionDefaultOverrides - Request parameters to replace when these models are used. Omitted ones keep the request's values.
@@ -210,15 +232,17 @@ type AiGatewayVirtualModelsTestBodyDefinitionDefaultOverrides struct {
 
 // AiGatewayVirtualModelsTestBodyDefinitionDefault - The models to use when no rule matches
 type AiGatewayVirtualModelsTestBodyDefinitionDefault struct {
-	// Models - The models to use, picked by weight. Models that cannot handle a request (images, tools, context size) are skipped and the rest serve as fallbacks.
+	// Models - The models to use, picked by weight unless a routing priority is set. Models that cannot handle a request (images, tools, context size) are skipped and the rest serve as fallbacks.
 	Models []AiGatewayVirtualModelsTestBodyDefinitionDefaultModels `json:"models"`
+	// Optimization - How to rank models and limit the cost or quality of each attempt. Active optimization disables stickiness and response caching for this virtual model.
+	Optimization *AiGatewayVirtualModelsTestBodyDefinitionDefaultOptimization `json:"optimization,omitempty"`
 	// Overrides - Request parameters to replace when these models are used. Omitted ones keep the request's values.
 	Overrides *AiGatewayVirtualModelsTestBodyDefinitionDefaultOverrides `json:"overrides,omitempty"`
 }
 
 // AiGatewayVirtualModelsTestBodyDefinitionStickiness - Keeps every request of a conversation on the model its first request was routed to, which preserves prompt caches
 type AiGatewayVirtualModelsTestBodyDefinitionStickiness struct {
-	// MetadataKey - The request metadata entry that identifies a conversation, e.g. a session id
+	// MetadataKey - The request metadata entry that identifies a conversation, e.g. a session id. Case codes (case_code) are not allowed
 	MetadataKey string `json:"metadata_key"`
 	// TtlSeconds - How long a conversation stays on its model, in seconds. Defaults to 3600.
 	TtlSeconds *float64 `json:"ttl_seconds,omitempty"`
@@ -226,6 +250,8 @@ type AiGatewayVirtualModelsTestBodyDefinitionStickiness struct {
 
 // AiGatewayVirtualModelsTestBodyDefinition - A definition to test instead of the current one, without saving it
 type AiGatewayVirtualModelsTestBodyDefinition struct {
+	// MaxEstimatedRequestCostUsd - Maximum estimated cost in USD across classification, model attempts, safeguard reviews and the gateway fee. Calls without an estimate are blocked. Omit for no request limit.
+	MaxEstimatedRequestCostUsd *float64 `json:"max_estimated_request_cost_usd,omitempty"`
 	// Decision - The decision model that answers the signals. Required with signals.
 	Decision *AiGatewayVirtualModelsTestBodyDefinitionDecision `json:"decision,omitempty"`
 	// Signals - Questions a decision model answers about each request, keyed by a name of lowercase letters, digits and underscores. Rules read the answers as signals.<name>. The decision model is only called once a rule that reads signals is reached.
@@ -248,7 +274,7 @@ type AiGatewayVirtualModelsTestBody struct {
 	Dialect string `json:"dialect"`
 	// Request - The request body to route, in the format given by dialect
 	Request map[string]any `json:"request"`
-	// Metadata - Request metadata as sent in the x-metorial-metadata header. Rules read it as metadata.
+	// Metadata - Request metadata as sent in the x-metorial-metadata header. Rules read it as metadata, without case_code.
 	Metadata *map[string]string `json:"metadata,omitempty"`
 	// ForcedSignals - Signal values to use instead of asking the decision model, keyed by signal name, e.g. to see where `complexity` at its highest level routes. The decision model is not called when every signal is forced. Unknown signals, wrong types and unknown options or levels are rejected.
 	ForcedSignals *map[string]any `json:"forced_signals,omitempty"`

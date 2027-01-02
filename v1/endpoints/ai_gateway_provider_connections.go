@@ -38,22 +38,36 @@ type AiGatewayProviderConnectionsEndpointListParams struct {
 
 // AiGatewayProviderConnectionsEndpointCreateBody contains the request body for Create.
 type AiGatewayProviderConnectionsEndpointCreateBody struct {
-	// Provider - The slug of the provider to connect, e.g. openai or anthropic
+	// Provider - The slug of the provider to connect, e.g. openai or anthropic, or the slug or ID of a custom provider
 	Provider string `json:"provider"`
+	// ConnectionId - The `connection_id` from the federation setup endpoint, for a connection that signs in through identity federation.
+	ConnectionId *string `json:"connection_id,omitempty"`
 	// Name - A name for the connection. Defaults to the provider's name, with a number added when another connection already uses it.
 	Name *string `json:"name,omitempty"`
 	// Description - A description of the connection
 	Description *string `json:"description,omitempty"`
 	// Priority - Connections with a higher priority are tried first when several connections can serve a request. Between -1000 and 1000, defaults to 0.
 	Priority *float64 `json:"priority,omitempty"`
-	// Credentials - The credentials for the provider, e.g. { "apiKey": "sk-..." }. Checked with the provider before they are saved, and never returned.
-	Credentials map[string]string `json:"credentials"`
+	// Credentials - Credentials for the provider. `mode` picks the sign-in method of a provider with several. A custom provider takes `headers` and `queryParams` maps sent with every request. Checked with the provider before they are saved, stored encrypted and never returned.
+	Credentials map[string]any `json:"credentials"`
 	// Config - Provider-specific settings that are not secret, e.g. { "resourceName": "my-resource" } for Azure
 	Config *map[string]any `json:"config,omitempty"`
 	// Features - Capabilities of the provider account behind the connection. Replaces the existing features when updated.
 	Features *map[string]any `json:"features,omitempty"`
 	// PricingOverride - Prices you pay this provider when they differ from the catalog, e.g. because of a negotiated discount. Used to calculate the cost of requests routed through the connection. Replaces the existing override when updated; pass null to use catalog prices.
 	PricingOverride *nullable.Nullable[map[string]any] `json:"pricing_override,omitempty"`
+}
+
+// AiGatewayProviderConnectionsEndpointPrepareFederationBody contains the request body for PrepareFederation.
+type AiGatewayProviderConnectionsEndpointPrepareFederationBody struct {
+	// WorkloadIdentityProvider - Full name of a Google Cloud workload identity pool provider, to get its audience.
+	WorkloadIdentityProvider *string `json:"workload_identity_provider,omitempty"`
+}
+
+// AiGatewayProviderConnectionsEndpointGetFederationSetupParams contains optional query parameters for GetFederationSetup.
+type AiGatewayProviderConnectionsEndpointGetFederationSetupParams struct {
+	// WorkloadIdentityProvider - Full name of a Google Cloud workload identity pool provider, to get its audience.
+	WorkloadIdentityProvider *string `json:"workload_identity_provider,omitempty"`
 }
 
 // AiGatewayProviderConnectionsEndpointUpdateBody contains the request body for Update.
@@ -65,7 +79,7 @@ type AiGatewayProviderConnectionsEndpointUpdateBody struct {
 	// Priority - Connections with a higher priority are tried first when several connections can serve a request. Between -1000 and 1000, defaults to 0.
 	Priority *float64 `json:"priority,omitempty"`
 	// Credentials - New credentials that replace the stored ones. Checked with the provider before they are saved, and never returned.
-	Credentials *map[string]string `json:"credentials,omitempty"`
+	Credentials *map[string]any `json:"credentials,omitempty"`
 	// Config - Provider-specific settings that are not secret, e.g. { "resourceName": "my-resource" } for Azure
 	Config *map[string]any `json:"config,omitempty"`
 	// Features - Capabilities of the provider account behind the connection. Replaces the existing features when updated.
@@ -116,6 +130,36 @@ func (e *AiGatewayProviderConnectionsEndpoint) Create(body *AiGatewayProviderCon
 	return &result, nil
 }
 
+// PrepareFederation reserves the ID of a new provider connection that signs in through cloud identity federation, and returns the issuer, subject and audiences to trust in your cloud. Create the trust, then create the connection with the returned `connection_id`.
+func (e *AiGatewayProviderConnectionsEndpoint) PrepareFederation(body *AiGatewayProviderConnectionsEndpointPrepareFederationBody) (*providerconnections.AiGatewayProviderConnectionsPrepareFederationOutput, error) {
+	req := &endpoint.Request{
+		Path: []string{"ai-gateway", "provider-connections", "federation-setup"},
+		Body: body,
+	}
+	var result providerconnections.AiGatewayProviderConnectionsPrepareFederationOutput
+	if err := e.client.Post(req, &result); err != nil {
+		return nil, err
+	}
+	return &result, nil
+}
+
+// GetFederationSetup returns the issuer, subject and audiences to trust in your cloud, so the connection can sign in through cloud identity federation.
+func (e *AiGatewayProviderConnectionsEndpoint) GetFederationSetup(connectionId string, params *AiGatewayProviderConnectionsEndpointGetFederationSetupParams) (*providerconnections.AiGatewayProviderConnectionsGetFederationSetupOutput, error) {
+	var query map[string]any
+	if params != nil {
+		query = endpoint.StructToQuery(params)
+	}
+	req := &endpoint.Request{
+		Path:  []string{"ai-gateway", "provider-connections", connectionId, "federation-setup"},
+		Query: query,
+	}
+	var result providerconnections.AiGatewayProviderConnectionsGetFederationSetupOutput
+	if err := e.client.Get(req, &result); err != nil {
+		return nil, err
+	}
+	return &result, nil
+}
+
 // Update updates a provider connection. New credentials or config are checked with the provider first, and the request fails if the provider rejects them.
 func (e *AiGatewayProviderConnectionsEndpoint) Update(connectionId string, body *AiGatewayProviderConnectionsEndpointUpdateBody) (*providerconnections.AiGatewayProviderConnectionsUpdateOutput, error) {
 	req := &endpoint.Request{
@@ -159,6 +203,30 @@ func (e *AiGatewayProviderConnectionsEndpoint) Enable(connectionId string) (*pro
 		Path: []string{"ai-gateway", "provider-connections", connectionId, "enable"},
 	}
 	var result providerconnections.AiGatewayProviderConnectionsEnableOutput
+	if err := e.client.Post(req, &result); err != nil {
+		return nil, err
+	}
+	return &result, nil
+}
+
+// SetDecisionDefault makes a decision model connection the instance's default for its provider. Virtual models that don't name a connection run their decision model through it, instead of Metorial's key. Replaces the provider's previous default.
+func (e *AiGatewayProviderConnectionsEndpoint) SetDecisionDefault(connectionId string) (*providerconnections.AiGatewayProviderConnectionsSetDecisionDefaultOutput, error) {
+	req := &endpoint.Request{
+		Path: []string{"ai-gateway", "provider-connections", connectionId, "set-decision-default"},
+	}
+	var result providerconnections.AiGatewayProviderConnectionsSetDecisionDefaultOutput
+	if err := e.client.Post(req, &result); err != nil {
+		return nil, err
+	}
+	return &result, nil
+}
+
+// UnsetDecisionDefault stops using a connection as the instance's default for its decision model provider. Virtual models that don't name a connection fall back to Metorial's key where it is available.
+func (e *AiGatewayProviderConnectionsEndpoint) UnsetDecisionDefault(connectionId string) (*providerconnections.AiGatewayProviderConnectionsUnsetDecisionDefaultOutput, error) {
+	req := &endpoint.Request{
+		Path: []string{"ai-gateway", "provider-connections", connectionId, "unset-decision-default"},
+	}
+	var result providerconnections.AiGatewayProviderConnectionsUnsetDecisionDefaultOutput
 	if err := e.client.Post(req, &result); err != nil {
 		return nil, err
 	}

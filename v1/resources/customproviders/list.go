@@ -5,6 +5,42 @@ import (
 	"time"
 )
 
+// CustomProvidersListOutputItemsCategories represents the custom providers list output items categories type.
+type CustomProvidersListOutputItemsCategories struct {
+	// Object - String representing the object’s type.
+	Object string `json:"object"`
+	// Id - Unique ID.
+	Id string `json:"id"`
+	// Name - Display name.
+	Name string `json:"name"`
+	// Description - Description of providers in this category
+	Description string `json:"description"`
+	// Slug - URL-safe name for the category.
+	Slug string `json:"slug"`
+	// CreatedAt - Creation time.
+	CreatedAt time.Time `json:"created_at"`
+	// UpdatedAt - Last update time.
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+// CustomProvidersListOutputItemsGroups represents the custom providers list output items groups type.
+type CustomProvidersListOutputItemsGroups struct {
+	// Object - String representing the object’s type.
+	Object string `json:"object"`
+	// Id - Unique ID.
+	Id string `json:"id"`
+	// Name - Display name.
+	Name string `json:"name"`
+	// Description - Free-text description.
+	Description *string `json:"description,omitempty"`
+	// Slug - URL-safe name for the group.
+	Slug string `json:"slug"`
+	// CreatedAt - Creation time.
+	CreatedAt time.Time `json:"created_at"`
+	// UpdatedAt - Last update time.
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
 // CustomProvidersListOutputItemsDraftContainerImage - Container image this provider deploys. Only set for `container` providers.
 type CustomProvidersListOutputItemsDraftContainerImage struct {
 	// Object - String representing the object’s type.
@@ -25,6 +61,16 @@ type CustomProvidersListOutputItemsDraftRemoteMcpServer struct {
 	Url string `json:"url"`
 	// Transport - MCP transport the remote server speaks.
 	Transport string `json:"transport"`
+	// OauthConfig - OAuth endpoints set for the remote server. `null` when they are discovered from the server.
+	OauthConfig *map[string]any `json:"oauth_config,omitempty"`
+}
+
+// CustomProvidersListOutputItemsDraftRuntime - Only set for `function` providers.
+type CustomProvidersListOutputItemsDraftRuntime struct {
+	// Identifier - Runtime the function runs on.
+	Identifier string `json:"identifier"`
+	// Version - Runtime version.
+	Version string `json:"version"`
 }
 
 // CustomProvidersListOutputItemsDraftConfigSchema - Configuration fields for the custom provider.
@@ -53,6 +99,8 @@ type CustomProvidersListOutputItemsDraft struct {
 	ContainerImage *CustomProvidersListOutputItemsDraftContainerImage `json:"container_image,omitempty"`
 	// RemoteMcpServer - Remote MCP server this provider connects to. Only set for `remote` providers.
 	RemoteMcpServer *CustomProvidersListOutputItemsDraftRemoteMcpServer `json:"remote_mcp_server,omitempty"`
+	// Runtime - Only set for `function` providers.
+	Runtime *CustomProvidersListOutputItemsDraftRuntime `json:"runtime,omitempty"`
 	// Config - Configuration for the custom provider.
 	Config CustomProvidersListOutputItemsDraftConfig `json:"config"`
 }
@@ -187,12 +235,22 @@ type CustomProvidersListOutputItems struct {
 	Status string `json:"status"`
 	// Type - How the provider runs: `function`, `container`, or `remote`.
 	Type string `json:"type"`
+	// LatestVersionStatus - Deployment status of the newest version, which may not be the live one. `null` without versions.
+	LatestVersionStatus *string `json:"latest_version_status,omitempty"`
 	// Name - Display name.
 	Name string `json:"name"`
 	// Description - Free-text description.
 	Description *string `json:"description,omitempty"`
 	// Metadata - Custom data you attach to identify or organize this record.
 	Metadata *map[string]any `json:"metadata,omitempty"`
+	// ImageUrl - URL of the image shown for the provider.
+	ImageUrl string `json:"image_url"`
+	// Readme - README content in markdown format.
+	Readme *string `json:"readme,omitempty"`
+	// Categories - Provider categories the provider is assigned to.
+	Categories []CustomProvidersListOutputItemsCategories `json:"categories"`
+	// Groups - Provider groups the provider is in. Covers only the current instance.
+	Groups []CustomProvidersListOutputItemsGroups `json:"groups"`
 	// Draft - Draft source and configuration of the custom provider.
 	Draft CustomProvidersListOutputItemsDraft `json:"draft"`
 	// ScmRepo - Repository the provider code is deployed from. `null` when not linked.
@@ -271,6 +329,8 @@ type CustomProvidersListQuery struct {
 	Status *any `json:"status,omitempty"`
 	// Type - Only return custom providers with one of these types.
 	Type *any `json:"type,omitempty"`
+	// IsDeployed - `false` returns only custom providers that never deployed successfully, `true` only the others.
+	IsDeployed *bool `json:"is_deployed,omitempty"`
 	// Id - Only return custom providers with one of these IDs.
 	Id *any `json:"id,omitempty"`
 	// ProviderId - Only return custom providers linked to one of these provider IDs (matches providers connected to sessions).

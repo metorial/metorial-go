@@ -33,7 +33,7 @@ type AiGatewayTokensCreateOutput struct {
 	Secret *string `json:"secret,omitempty"`
 	// Consumer - The consumer the token was created for. Inference logs and usage can be filtered by it. Null if the token has no consumer or the consumer no longer exists.
 	Consumer *AiGatewayTokensCreateOutputConsumer `json:"consumer,omitempty"`
-	// Metadata - User-defined metadata. Virtual model rules can read it as token.metadata.
+	// Metadata - User-defined metadata. Virtual model rules can read it as `token.metadata`, except `case_code`, which is also left out here if you can’t read inference logs.
 	Metadata map[string]string `json:"metadata"`
 	// LastUsedAt - When the token last made a request
 	LastUsedAt *time.Time `json:"last_used_at,omitempty"`
@@ -41,6 +41,10 @@ type AiGatewayTokensCreateOutput struct {
 	LastUsedUserAgent *string `json:"last_used_user_agent,omitempty"`
 	// ExpiresAt - When the token stops working. Null if it never expires.
 	ExpiresAt *time.Time `json:"expires_at,omitempty"`
+	// SuspendedAt - When the token stopped accepting requests because of its consumer. `null` while it isn’t suspended.
+	SuspendedAt *time.Time `json:"suspended_at,omitempty"`
+	// SuspensionReason - `consumer_lost_access` when the consumer has no portal access in the instance and isn’t a member of the organization. `restore_required` when they lost access and got it back, and the token is from before that. It stays suspended until you restore or revoke it.
+	SuspensionReason *string `json:"suspension_reason,omitempty"`
 	// RevokedAt - When the token was revoked
 	RevokedAt *time.Time `json:"revoked_at,omitempty"`
 	CreatedAt time.Time  `json:"created_at"`
@@ -64,11 +68,11 @@ func MapAiGatewayTokensCreateOutputToJSON(v *AiGatewayTokensCreateOutput) ([]byt
 type AiGatewayTokensCreateBody struct {
 	// Name - A name for the token
 	Name string `json:"name"`
-	// ConsumerId - The consumer the token is for. Requests made with it can be filtered by this consumer in inference logs and usage, and virtual model rules can route on it. Cannot be changed afterwards.
+	// ConsumerId - The token permanently inherits this consumer’s rules and group memberships. Requires gateway management permission if any server lookup is restricted by a ruleset.
 	ConsumerId *string `json:"consumer_id,omitempty"`
-	// RulesetIds - Shared rulesets to assign to the token, closest to the token first. Manage them afterwards with the ruleset assignment endpoints.
+	// RulesetIds - Shared rulesets to assign to the token, closest to the token first. Granting access to a server lookup requires gateway management permission.
 	RulesetIds *[]string `json:"ruleset_ids,omitempty"`
-	// Metadata - User-defined metadata that virtual model rules can read. Replaces existing metadata when updated.
+	// Metadata - Replaces metadata. Rules cannot read `case_code`. Without inference log access, updates preserve the code and you cannot set one on creation if the gateway requires token codes.
 	Metadata *map[string]string `json:"metadata,omitempty"`
 	// ExpiresAt - When the token stops working. Omit for no expiry.
 	ExpiresAt *time.Time `json:"expires_at,omitempty"`

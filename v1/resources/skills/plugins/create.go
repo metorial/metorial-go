@@ -149,7 +149,7 @@ type SkillsPluginsCreateBody struct {
 	Category *nullable.Nullable[string] `json:"category,omitempty"`
 	// ImageFileId - Image file for the plugin, by ID. `null` resets to the default image.
 	ImageFileId *nullable.Nullable[string] `json:"image_file_id,omitempty"`
-	// SkillConfigurationId - Skill configuration for the plugin, by ID. `null` uses the default configuration.
+	// SkillConfigurationId - Skill configuration for the plugin, by ID. It can only tighten the default configuration, which always applies. `null` sets no configuration of its own.
 	SkillConfigurationId *nullable.Nullable[string] `json:"skill_configuration_id,omitempty"`
 	// SkillMarketplaceId - Marketplace to publish the plugin to, by ID. Required for consumers.
 	SkillMarketplaceId *string `json:"skill_marketplace_id,omitempty"`

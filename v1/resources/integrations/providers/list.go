@@ -67,8 +67,12 @@ type IntegrationsProvidersListOutputItems struct {
 	ProviderId string `json:"provider_id"`
 	// DeploymentId - Deployment the provider runs with.
 	DeploymentId string `json:"deployment_id"`
+	// ProviderVersionId - Provider version the deployment is pinned to. `null` while it follows the current version.
+	ProviderVersionId *string `json:"provider_version_id,omitempty"`
 	// AuthMethodId - Auth method the provider runs with. `null` when none is set.
 	AuthMethodId *string `json:"auth_method_id,omitempty"`
+	// AuthMethodKey - Key of the auth method the provider runs with. Unlike the ID, it stays the same across provider versions. `null` when none is set.
+	AuthMethodKey *string `json:"auth_method_key,omitempty"`
 	// AuthCredentialsId - Credentials the provider runs with. `null` when none are set.
 	AuthCredentialsId *string                                     `json:"auth_credentials_id,omitempty"`
 	Config            *IntegrationsProvidersListOutputItemsConfig `json:"config,omitempty"`

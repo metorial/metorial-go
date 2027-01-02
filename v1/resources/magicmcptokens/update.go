@@ -2,6 +2,7 @@ package magicmcptokens
 
 import (
 	"encoding/json"
+	"github.com/metorial/metorial-go/v1/nullable"
 	"time"
 )
 
@@ -11,7 +12,7 @@ type MagicMcpTokensUpdateOutputServer struct {
 	Object string `json:"object"`
 	// Id - Unique ID.
 	Id string `json:"id"`
-	// Status - `archived` once the server is deleted.
+	// Status - `disabled` while the project doesn’t allow portal users to create their own servers. `archived` once the server is deleted.
 	Status string `json:"status"`
 	// Name - Display name.
 	Name *string `json:"name,omitempty"`
@@ -101,8 +102,8 @@ func MapMagicMcpTokensUpdateOutputToJSON(v *MagicMcpTokensUpdateOutput) ([]byte,
 type MagicMcpTokensUpdateBody struct {
 	// Name - Display name.
 	Name *string `json:"name,omitempty"`
-	// Description - Free-text description.
-	Description *string `json:"description,omitempty"`
+	// Description - Free-text description. `null` clears it.
+	Description *nullable.Nullable[string] `json:"description,omitempty"`
 	// Metadata - Custom data to identify or organize the token. Replaces existing metadata.
 	Metadata *map[string]any `json:"metadata,omitempty"`
 }

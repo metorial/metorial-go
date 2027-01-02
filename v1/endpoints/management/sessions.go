@@ -66,8 +66,12 @@ type SessionsEndpointCreateBody struct {
 	// Description - Free-text description.
 	Description *string `json:"description,omitempty"`
 	// Metadata - Custom data to identify or organize the session.
-	Metadata  *map[string]any  `json:"metadata,omitempty"`
-	Providers []map[string]any `json:"providers"`
+	Metadata *map[string]any `json:"metadata,omitempty"`
+	// ToolMode - `tools` lists every tool. `hybrid_readonly` and `hybrid` also list tools to search tools and run code; code can call read-only tools or every tool. `code` lists only the search and code tools. Defaults to `tools`.
+	ToolMode *string `json:"tool_mode,omitempty"`
+	// AllowClientToolMode - Whether clients can choose another mode for their connection by adding `?tool_mode=<mode>` to the connection URL. Defaults to `true`.
+	AllowClientToolMode *bool            `json:"allow_client_tool_mode,omitempty"`
+	Providers           []map[string]any `json:"providers"`
 }
 
 // SessionsEndpointUpdateBody contains the request body for Update.
@@ -78,6 +82,10 @@ type SessionsEndpointUpdateBody struct {
 	Description *string `json:"description,omitempty"`
 	// Metadata - Custom data to identify or organize the session. Replaces existing metadata.
 	Metadata *map[string]any `json:"metadata,omitempty"`
+	// ToolMode - `tools` lists every tool. `hybrid_readonly` and `hybrid` also list tools to search tools and run code; code can call read-only tools or every tool. `code` lists only the search and code tools.
+	ToolMode *string `json:"tool_mode,omitempty"`
+	// AllowClientToolMode - Whether clients can choose another mode for their connection by adding `?tool_mode=<mode>` to the connection URL.
+	AllowClientToolMode *bool `json:"allow_client_tool_mode,omitempty"`
 }
 
 // List returns a paginated list of sessions.

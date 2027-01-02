@@ -31,7 +31,7 @@ type PortalsAccessCreateOutputAccessProviderTemplate struct {
 	Description *string `json:"description,omitempty"`
 	// Metadata - Custom data you attach to identify or organize this record.
 	Metadata map[string]any `json:"metadata"`
-	// IntegrationId - Integration the template was created from. `null` when it wasn’t created from one.
+	// IntegrationId - First integration of this connector. `null` only while the connector has no integration.
 	IntegrationId *string `json:"integration_id,omitempty"`
 	// CreatedAt - Creation time.
 	CreatedAt time.Time `json:"created_at"`
@@ -45,7 +45,7 @@ type PortalsAccessCreateOutputAccessMagicMcpServer struct {
 	Object string `json:"object"`
 	// Id - Unique ID.
 	Id string `json:"id"`
-	// Status - `archived` once the server is deleted.
+	// Status - `disabled` while the project doesn’t allow portal users to create their own servers. `archived` once the server is deleted.
 	Status string `json:"status"`
 	// Name - Display name.
 	Name *string `json:"name,omitempty"`
@@ -136,12 +136,16 @@ type PortalsAccessCreateOutput struct {
 	Id string `json:"id"`
 	// AccessLevel - What the consumer group can do with the resource. Skills and skill groups support read, write and manage (share with others); skill marketplaces support read and manage.
 	AccessLevel *string `json:"access_level,omitempty"`
+	// Origin - Why the rule exists. `share` when someone shared the resource with the group. `audience` when it was created because the group was added to an audience of the connector’s flow; it is deleted with the group’s last audience grant.
+	Origin string `json:"origin"`
 	// Name - Display name.
 	Name string `json:"name"`
 	// Description - Free-text description.
 	Description *string `json:"description,omitempty"`
 	// Readme - Longer guide shown to consumers.
 	Readme *string `json:"readme,omitempty"`
+	// IntegrationId - Integration the rule grants access to. `null` unless the rule is for an integration.
+	IntegrationId *string `json:"integration_id,omitempty"`
 	// Listing - Shared listing this rule was created from, if any.
 	Listing *PortalsAccessCreateOutputListing `json:"listing,omitempty"`
 	// Access - The integration, skill, or skill set the group can access.
@@ -171,8 +175,12 @@ func MapPortalsAccessCreateOutputToJSON(v *PortalsAccessCreateOutput) ([]byte, e
 // This is a union type - only one set of fields will be populated.
 type PortalsAccessCreateBodyAccess struct {
 	Type *string `json:"type,omitempty"`
-	// ProviderTemplateId - Provider template the rule grants access to.
+	// ConnectorId - Connector the rule grants access to. Pass this or `provider_template_id`, not both.
+	ConnectorId *string `json:"connector_id,omitempty"`
+	// ProviderTemplateId - Deprecated name of `connector_id`.
 	ProviderTemplateId *string `json:"provider_template_id,omitempty"`
+	// IntegrationId - Deprecated. Integration the rule grants access to, offered through the connector that includes only this integration, created when there is none. Pass `type: provider_template` with `connector_id` instead.
+	IntegrationId *string `json:"integration_id,omitempty"`
 	// MagicMcpServerId - Magic MCP server the rule grants access to.
 	MagicMcpServerId *string `json:"magic_mcp_server_id,omitempty"`
 	// SkillId - Skill the rule grants access to.
@@ -199,7 +207,7 @@ type PortalsAccessCreateBody struct {
 	Description *string `json:"description,omitempty"`
 	// Readme - Longer guide shown to consumers.
 	Readme *string `json:"readme,omitempty"`
-	// Access - The integration, skill, or skill set the rule grants access to.
+	// Access - The connector, server, skill, or skill set the rule grants access to.
 	Access PortalsAccessCreateBodyAccess `json:"access"`
 }
 

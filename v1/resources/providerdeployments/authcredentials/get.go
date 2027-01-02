@@ -27,10 +27,16 @@ type ProviderDeploymentsAuthCredentialsGetOutput struct {
 	Description *string `json:"description,omitempty"`
 	// Metadata - Custom data you attach to identify or organize this record.
 	Metadata *map[string]any `json:"metadata,omitempty"`
-	// Scopes - OAuth scopes requested by this credential
+	// Scopes - OAuth scopes requested with these credentials. Empty for remote MCP servers when every scope the server lists is requested.
 	Scopes *[]string `json:"scopes,omitempty"`
 	// ProviderId - Provider these credentials belong to.
 	ProviderId string `json:"provider_id"`
+	// ProviderAuthMethodId - Authentication method these credentials are linked to. `null` for legacy credentials without a linked method.
+	ProviderAuthMethodId *string `json:"provider_auth_method_id,omitempty"`
+	// AuthMethodKey - Stable key of the linked authentication method. `null` when no method is linked.
+	AuthMethodKey *string `json:"auth_method_key,omitempty"`
+	// Config - Non-sensitive OAuth app configuration values stored on these credentials. `null` when none are configured.
+	Config *map[string]any `json:"config,omitempty"`
 	// CreatedAt - Creation time.
 	CreatedAt time.Time `json:"created_at"`
 	// UpdatedAt - Last update time.

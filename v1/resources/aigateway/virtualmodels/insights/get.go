@@ -15,8 +15,10 @@ type AiGatewayVirtualModelsInsightsGetOutputRoutes struct {
 	Requests float64 `json:"requests"`
 	// Failed - How many of them failed
 	Failed float64 `json:"failed"`
-	// BilledUsd - What they were billed, in USD
+	// BilledUsd - Inference cost in USD, excluding routing decisions and gateway fees.
 	BilledUsd float64 `json:"billed_usd"`
+	// GatewayFeeUsd - Gateway fees in USD attributed to this route for internal reporting.
+	GatewayFeeUsd float64 `json:"gateway_fee_usd"`
 	// InputTokens - Their input tokens
 	InputTokens float64 `json:"input_tokens"`
 	// OutputTokens - Their output tokens
@@ -27,15 +29,15 @@ type AiGatewayVirtualModelsInsightsGetOutputRoutes struct {
 
 // AiGatewayVirtualModelsInsightsGetOutputDecision - Decision model usage in the period
 type AiGatewayVirtualModelsInsightsGetOutputDecision struct {
-	// Calls - Requests that needed the decision model
+	// Calls - Virtual model and tool intent decisions, including cache hits and failures. A single request can trigger both decisions.
 	Calls float64 `json:"calls"`
-	// Cached - How many of them reused earlier answers
+	// Cached - Decisions in `calls` that reused a cached answer.
 	Cached float64 `json:"cached"`
-	// Failed - How many of them failed
+	// Failed - Decisions in `calls` that failed, even if the request later succeeded.
 	Failed float64 `json:"failed"`
-	// CostUsd - What the decision model cost, in USD
+	// CostUsd - USD for virtual model routing and tool intent classification, including self-hosted estimates. Free or unpriced calls and reused answers contribute zero.
 	CostUsd float64 `json:"cost_usd"`
-	// AvgLatencyMs - The average decision latency, in milliseconds
+	// AvgLatencyMs - Average time per decision in milliseconds, including cache hits and failures.
 	AvgLatencyMs *float64 `json:"avg_latency_ms,omitempty"`
 }
 
@@ -45,7 +47,7 @@ type AiGatewayVirtualModelsInsightsGetOutputSavings struct {
 	BaselineModel string `json:"baseline_model"`
 	// BaselineUsd - An estimate of what the same tokens would have cost on it, in USD
 	BaselineUsd float64 `json:"baseline_usd"`
-	// SpentUsd - What was billed, including the decision model, in USD
+	// SpentUsd - Inference, routing decisions and gateway fees in USD.
 	SpentUsd float64 `json:"spent_usd"`
 	// SavedUsd - baseline_usd minus spent_usd. Negative when the baseline is cheaper.
 	SavedUsd float64 `json:"saved_usd"`
@@ -65,8 +67,10 @@ type AiGatewayVirtualModelsInsightsGetOutput struct {
 	Routes []AiGatewayVirtualModelsInsightsGetOutputRoutes `json:"routes"`
 	// Decision - Decision model usage in the period
 	Decision AiGatewayVirtualModelsInsightsGetOutputDecision `json:"decision"`
-	// BilledUsd - What all requests were billed, in USD, excluding the decision model
+	// BilledUsd - Total inference cost in USD, excluding routing decisions and gateway fees.
 	BilledUsd float64 `json:"billed_usd"`
+	// GatewayFeeUsd - Gateway fees in USD attributed to this virtual model for internal reporting.
+	GatewayFeeUsd float64 `json:"gateway_fee_usd"`
 	// Savings - An estimate of what was saved compared with sending every request to one model. Null unless a baseline model was given.
 	Savings *AiGatewayVirtualModelsInsightsGetOutputSavings `json:"savings,omitempty"`
 }

@@ -2,6 +2,7 @@ package endpoints
 
 import (
 	"github.com/metorial/metorial-go/v1/internal/endpoint"
+	"github.com/metorial/metorial-go/v1/nullable"
 	"github.com/metorial/metorial-go/v1/resources/magicmcpgroups"
 )
 
@@ -49,8 +50,8 @@ type MagicMcpGroupsEndpointCreateBody struct {
 type MagicMcpGroupsEndpointUpdateBody struct {
 	// Name - Display name.
 	Name *string `json:"name,omitempty"`
-	// Description - Free-text description.
-	Description *string `json:"description,omitempty"`
+	// Description - Free-text description. `null` clears it.
+	Description *nullable.Nullable[string] `json:"description,omitempty"`
 	// Metadata - Custom data to identify or organize the group. Replaces existing metadata.
 	Metadata *map[string]any `json:"metadata,omitempty"`
 }

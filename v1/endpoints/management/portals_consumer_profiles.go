@@ -113,7 +113,7 @@ func (e *PortalsConsumerProfilesEndpoint) Delete(instanceId string, portalId str
 	return &result, nil
 }
 
-// AssignGroups assigns one or more groups to a portal consumer profile.
+// AssignGroups assigns one or more groups to a portal consumer profile. Cost groups and groups that grant access to server lookups require AI Gateway management permission.
 func (e *PortalsConsumerProfilesEndpoint) AssignGroups(instanceId string, portalId string, consumerProfileId string, body *PortalsConsumerProfilesEndpointAssignGroupsBody) (*consumerprofiles.PortalsConsumerProfilesAssignGroupsOutput, error) {
 	req := &endpoint.Request{
 		Path: []string{"instances", instanceId, "portals", portalId, "consumer-profile", consumerProfileId, "assign-groups"},
@@ -126,7 +126,7 @@ func (e *PortalsConsumerProfilesEndpoint) AssignGroups(instanceId string, portal
 	return &result, nil
 }
 
-// UnassignGroups removes one or more groups from a portal consumer profile.
+// UnassignGroups removes one or more groups from a portal consumer profile. Cost groups and groups that grant access to server lookups require AI Gateway management permission.
 func (e *PortalsConsumerProfilesEndpoint) UnassignGroups(instanceId string, portalId string, consumerProfileId string, body *PortalsConsumerProfilesEndpointUnassignGroupsBody) (*consumerprofiles.PortalsConsumerProfilesUnassignGroupsOutput, error) {
 	req := &endpoint.Request{
 		Path: []string{"instances", instanceId, "portals", portalId, "consumer-profile", consumerProfileId, "unassign-groups"},

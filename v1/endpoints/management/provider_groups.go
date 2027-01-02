@@ -116,6 +116,18 @@ func (e *ProviderGroupsEndpoint) Update(instanceId string, providerGroupId strin
 	return &result, nil
 }
 
+// Delete permanently deletes a provider group. The providers in the group are not affected.
+func (e *ProviderGroupsEndpoint) Delete(instanceId string, providerGroupId string) (*providergroups.ProviderGroupsDeleteOutput, error) {
+	req := &endpoint.Request{
+		Path: []string{"instances", instanceId, "provider-groups", providerGroupId},
+	}
+	var result providergroups.ProviderGroupsDeleteOutput
+	if err := e.client.Delete(req, &result); err != nil {
+		return nil, err
+	}
+	return &result, nil
+}
+
 // AddListing adds a provider listing to a group.
 func (e *ProviderGroupsEndpoint) AddListing(instanceId string, providerGroupId string, body *ProviderGroupsEndpointAddListingBody) (*providergroups.ProviderGroupsAddListingOutput, error) {
 	req := &endpoint.Request{

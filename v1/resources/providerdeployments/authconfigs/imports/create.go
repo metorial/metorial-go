@@ -71,10 +71,16 @@ type ProviderDeploymentsAuthConfigsImportsCreateOutputAuthConfigCredentials stru
 	Description *string `json:"description,omitempty"`
 	// Metadata - Custom data you attach to identify or organize this record.
 	Metadata *map[string]any `json:"metadata,omitempty"`
-	// Scopes - OAuth scopes requested by this credential
+	// Scopes - OAuth scopes requested with these credentials. Empty for remote MCP servers when every scope the server lists is requested.
 	Scopes *[]string `json:"scopes,omitempty"`
 	// ProviderId - Provider these credentials belong to.
 	ProviderId string `json:"provider_id"`
+	// ProviderAuthMethodId - Authentication method these credentials are linked to. `null` for legacy credentials without a linked method.
+	ProviderAuthMethodId *string `json:"provider_auth_method_id,omitempty"`
+	// AuthMethodKey - Stable key of the linked authentication method. `null` when no method is linked.
+	AuthMethodKey *string `json:"auth_method_key,omitempty"`
+	// Config - Non-sensitive OAuth app configuration values stored on these credentials. `null` when none are configured.
+	Config *map[string]any `json:"config,omitempty"`
 	// CreatedAt - Creation time.
 	CreatedAt time.Time `json:"created_at"`
 	// UpdatedAt - Last update time.
@@ -93,6 +99,31 @@ type ProviderDeploymentsAuthConfigsImportsCreateOutputAuthConfigAuthMethodOutput
 	Type string `json:"type"`
 	// Schema - JSON Schema defining the auth output fields
 	Schema map[string]any `json:"schema"`
+}
+
+// ProviderDeploymentsAuthConfigsImportsCreateOutputAuthConfigAuthMethodCredentialsSchema - Schema for additional OAuth app configuration fields. `null` when the auth method does not require credential configuration.
+type ProviderDeploymentsAuthConfigsImportsCreateOutputAuthConfigAuthMethodCredentialsSchema struct {
+	Type string `json:"type"`
+	// Schema - JSON Schema defining non-sensitive configuration fields for OAuth app credentials.
+	Schema map[string]any `json:"schema"`
+}
+
+// ProviderDeploymentsAuthConfigsImportsCreateOutputAuthConfigAuthMethodInputInheritanceSources represents the provider deployments auth configs imports create output auth config auth method input inheritance sources type.
+type ProviderDeploymentsAuthConfigsImportsCreateOutputAuthConfigAuthMethodInputInheritanceSources struct {
+	// From - Upstream resource that supplies the inherited values.
+	From string `json:"from"`
+	// Fields - Map from target field key to upstream source field key.
+	Fields map[string]string `json:"fields"`
+	// RequiredSourceFields - Source fields that must be defined for this inheritance source to apply.
+	RequiredSourceFields []string `json:"required_source_fields"`
+}
+
+// ProviderDeploymentsAuthConfigsImportsCreateOutputAuthConfigAuthMethodInputInheritance represents the provider deployments auth configs imports create output auth config auth method input inheritance type.
+type ProviderDeploymentsAuthConfigsImportsCreateOutputAuthConfigAuthMethodInputInheritance struct {
+	// Id - Unique ID.
+	Id string `json:"id"`
+	// Sources - Ordered upstream sources tried from highest to lowest precedence.
+	Sources []ProviderDeploymentsAuthConfigsImportsCreateOutputAuthConfigAuthMethodInputInheritanceSources `json:"sources"`
 }
 
 // ProviderDeploymentsAuthConfigsImportsCreateOutputAuthConfigAuthMethodScopes represents the provider deployments auth configs imports create output auth config auth method scopes type.
@@ -127,6 +158,10 @@ type ProviderDeploymentsAuthConfigsImportsCreateOutputAuthConfigAuthMethod struc
 	Capabilities map[string]any                                                                     `json:"capabilities"`
 	InputSchema  *ProviderDeploymentsAuthConfigsImportsCreateOutputAuthConfigAuthMethodInputSchema  `json:"input_schema,omitempty"`
 	OutputSchema *ProviderDeploymentsAuthConfigsImportsCreateOutputAuthConfigAuthMethodOutputSchema `json:"output_schema,omitempty"`
+	// CredentialsSchema - Schema for additional OAuth app configuration fields. `null` when the auth method does not require credential configuration.
+	CredentialsSchema *ProviderDeploymentsAuthConfigsImportsCreateOutputAuthConfigAuthMethodCredentialsSchema `json:"credentials_schema,omitempty"`
+	// InputInheritance - Rules describing which auth input fields can be inherited from provider configs or OAuth app credentials.
+	InputInheritance []ProviderDeploymentsAuthConfigsImportsCreateOutputAuthConfigAuthMethodInputInheritance `json:"input_inheritance"`
 	// Scopes - Available OAuth scopes
 	Scopes *[]ProviderDeploymentsAuthConfigsImportsCreateOutputAuthConfigAuthMethodScopes `json:"scopes,omitempty"`
 	// Adapters - Adapter IDs this auth method can be used with
@@ -267,13 +302,13 @@ func MapProviderDeploymentsAuthConfigsImportsCreateOutputToJSON(v *ProviderDeplo
 
 // ProviderDeploymentsAuthConfigsImportsCreateBody represents the provider deployments auth configs imports create body type.
 type ProviderDeploymentsAuthConfigsImportsCreateBody struct {
-	// ProviderId - Provider the imported credentials belong to.
+	// ProviderId - ID or slug of the provider the imported credentials belong to.
 	ProviderId *string `json:"provider_id,omitempty"`
 	// ProviderDeploymentId - Deployment the imported credentials belong to.
 	ProviderDeploymentId *string `json:"provider_deployment_id,omitempty"`
 	// ProviderAuthConfigId - Auth config the imported credentials belong to.
 	ProviderAuthConfigId *string `json:"provider_auth_config_id,omitempty"`
-	// ProviderAuthMethodId - The authentication method used by these credentials
+	// ProviderAuthMethodId - ID or key of the auth method these credentials are for.
 	ProviderAuthMethodId *string `json:"provider_auth_method_id,omitempty"`
 	// Note - A note describing the import source or reason
 	Note string `json:"note"`

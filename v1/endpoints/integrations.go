@@ -48,6 +48,8 @@ type IntegrationsEndpointListParams struct {
 type IntegrationsEndpointCreateBody struct {
 	// Name - Display name for the integration.
 	Name string `json:"name"`
+	// IsIsolated - Reserves the integration for one connector. Adding it to a second connector fails. Defaults to `false`.
+	IsIsolated *bool `json:"is_isolated,omitempty"`
 	// Description - Free-text description.
 	Description *string `json:"description,omitempty"`
 	// Metadata - Custom data to identify or organize the integration.
@@ -60,8 +62,10 @@ type IntegrationsEndpointCreateBody struct {
 	CanAttachCustomProviderConfig *bool `json:"can_attach_custom_provider_config,omitempty"`
 	// CanOverrideToolFilters - Lets integration instances ignore the integration tool filters.
 	CanOverrideToolFilters *bool `json:"can_override_tool_filters,omitempty"`
-	// EnableCallbackTools - Makes callback event tools available for this integration.
+	// EnableCallbackTools - Reserved for callback event tools, which are currently unavailable. Has no effect.
 	EnableCallbackTools *bool `json:"enable_callback_tools,omitempty"`
+	// Provider - Provider to add. A deployment for it is created too, and archived with the integration unless something else uses it.
+	Provider *map[string]any `json:"provider,omitempty"`
 }
 
 // IntegrationsEndpointUpdateBody contains the request body for Update.
@@ -80,8 +84,10 @@ type IntegrationsEndpointUpdateBody struct {
 	CanAttachCustomProviderConfig *bool `json:"can_attach_custom_provider_config,omitempty"`
 	// CanOverrideToolFilters - Lets integration instances ignore the integration tool filters.
 	CanOverrideToolFilters *bool `json:"can_override_tool_filters,omitempty"`
-	// EnableCallbackTools - Makes callback event tools available for this integration.
+	// EnableCallbackTools - Reserved for callback event tools, which are currently unavailable. Has no effect.
 	EnableCallbackTools *bool `json:"enable_callback_tools,omitempty"`
+	// Provider - Changes to the only provider of the integration. Omitted fields keep their current value. Fails with `integration_has_several_providers` if there are several.
+	Provider *map[string]any `json:"provider,omitempty"`
 }
 
 // List returns a paginated list of integrations.
@@ -113,7 +119,7 @@ func (e *IntegrationsEndpoint) Get(integrationId string) (*integrations.Integrat
 	return &result, nil
 }
 
-// Create creates an integration.
+// Create creates an integration. With `provider`, it also gets its provider and a deployment in the same call, or nothing is created.
 func (e *IntegrationsEndpoint) Create(body *IntegrationsEndpointCreateBody) (*integrations.IntegrationsCreateOutput, error) {
 	req := &endpoint.Request{
 		Path: []string{"integrations"},

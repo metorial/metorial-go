@@ -76,7 +76,9 @@ type CustomProvidersVersionsGetOutputDeploymentImmutableBucketScmRepoLink struct
 	// IsLinked - `true` when the bucket is linked to a repository.
 	IsLinked string `json:"is_linked"`
 	// Path - Path within the repository the bucket syncs.
-	Path       *string                                                                        `json:"path,omitempty"`
+	Path *string `json:"path,omitempty"`
+	// Branch - Branch the bucket syncs.
+	Branch     string                                                                         `json:"branch"`
 	Repository CustomProvidersVersionsGetOutputDeploymentImmutableBucketScmRepoLinkRepository `json:"repository"`
 }
 

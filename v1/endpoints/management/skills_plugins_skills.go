@@ -58,7 +58,7 @@ type SkillsPluginsSkillsEndpointAddBody struct {
 	License *nullable.Nullable[string] `json:"license,omitempty"`
 	// Compatibility - Compatibility notes for the skill. `null` clears it.
 	Compatibility *nullable.Nullable[string] `json:"compatibility,omitempty"`
-	// SkillConfigurationId - Skill configuration for the plugin skill, by ID. `null` uses the default configuration.
+	// SkillConfigurationId - Skill configuration for the plugin skill, by ID. It can only tighten the default configuration, which always applies. `null` sets no configuration of its own.
 	SkillConfigurationId *nullable.Nullable[string] `json:"skill_configuration_id,omitempty"`
 }
 
@@ -74,7 +74,7 @@ type SkillsPluginsSkillsEndpointUpdateBody struct {
 	License *nullable.Nullable[string] `json:"license,omitempty"`
 	// Compatibility - Compatibility notes for the skill. `null` clears it.
 	Compatibility *nullable.Nullable[string] `json:"compatibility,omitempty"`
-	// SkillConfigurationId - Skill configuration for the plugin skill, by ID. `null` uses the default configuration.
+	// SkillConfigurationId - Skill configuration for the plugin skill, by ID. It can only tighten the default configuration, which always applies. `null` sets no configuration of its own.
 	SkillConfigurationId *nullable.Nullable[string] `json:"skill_configuration_id,omitempty"`
 }
 

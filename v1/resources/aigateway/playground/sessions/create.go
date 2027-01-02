@@ -57,9 +57,9 @@ type AiGatewayPlaygroundSessionsCreateBodyDraftDefinitionDecisionContext struct 
 
 // AiGatewayPlaygroundSessionsCreateBodyDraftDefinitionDecision - The decision model that answers the signals. Required with signals.
 type AiGatewayPlaygroundSessionsCreateBodyDraftDefinitionDecision struct {
-	// Model - The decision model that answers the signals
+	// Model - The decision model that answers the signals. self-hosted runs the model of your own self-hosted-decisions connection.
 	Model string `json:"model"`
-	// ConnectionId - The ID of your own provider connection to run the decision model on. Omit to use Metorial's, billed per call.
+	// ConnectionId - The ID of your own provider connection to run the decision model on. Omit to use the instance's default connection for the model, or else Metorial's, billed per call. self-hosted never runs on Metorial's.
 	ConnectionId *string `json:"connection_id,omitempty"`
 	// TimeoutMs - How long to wait for the decision model, in milliseconds. Defaults to 400.
 	TimeoutMs *float64 `json:"timeout_ms,omitempty"`
@@ -75,6 +75,16 @@ type AiGatewayPlaygroundSessionsCreateBodyDraftDefinitionRulesModels struct {
 	Model string `json:"model"`
 	// Weight - The relative share of requests this model receives among the listed models. Defaults to 1.
 	Weight *float64 `json:"weight,omitempty"`
+}
+
+// AiGatewayPlaygroundSessionsCreateBodyDraftDefinitionRulesOptimization - How to rank models and limit the cost or quality of each attempt. Active optimization disables stickiness and response caching for this virtual model.
+type AiGatewayPlaygroundSessionsCreateBodyDraftDefinitionRulesOptimization struct {
+	// Priority - How to select among eligible models. Defaults to weighted. Lowest cost and highest quality use weights to break ties.
+	Priority *string `json:"priority,omitempty"`
+	// MaxEstimatedCostUsd - Maximum estimated cost in USD per attempt, based on uncached input and the output token limit. Models without an estimate are skipped.
+	MaxEstimatedCostUsd *float64 `json:"max_estimated_cost_usd,omitempty"`
+	// MinQuality - Minimum quality score from an approved comparison, from 0 to 100. Models without a current score are skipped.
+	MinQuality *float64 `json:"min_quality,omitempty"`
 }
 
 // AiGatewayPlaygroundSessionsCreateBodyDraftDefinitionRulesOverrides - Request parameters to replace when these models are used. Omitted ones keep the request's values.
@@ -93,10 +103,12 @@ type AiGatewayPlaygroundSessionsCreateBodyDraftDefinitionRules struct {
 	Id string `json:"id"`
 	// Description - What the rule is for
 	Description *string `json:"description,omitempty"`
-	// When - A CEL expression that selects the rule when it evaluates to true. It can read request (e.g. request.input_tokens, request.has_images, request.tool_count, request.last_user_text), metadata (the x-metorial-metadata header), token (id, consumer_ref, which is the ID of the consumer the token was created for, and metadata), signals and now.
+	// When - A CEL expression that selects the rule when it evaluates to true. It can read request (e.g. request.input_tokens, request.has_images, request.tool_count, request.last_user_text), metadata (the x-metorial-metadata header, except case_code), token (id, consumer_ref, which is the ID of the consumer the token was created for, and metadata except case_code), signals and now.
 	When string `json:"when"`
-	// Models - The models to use, picked by weight. Models that cannot handle a request (images, tools, context size) are skipped and the rest serve as fallbacks.
+	// Models - The models to use, picked by weight unless a routing priority is set. Models that cannot handle a request (images, tools, context size) are skipped and the rest serve as fallbacks.
 	Models []AiGatewayPlaygroundSessionsCreateBodyDraftDefinitionRulesModels `json:"models"`
+	// Optimization - How to rank models and limit the cost or quality of each attempt. Active optimization disables stickiness and response caching for this virtual model.
+	Optimization *AiGatewayPlaygroundSessionsCreateBodyDraftDefinitionRulesOptimization `json:"optimization,omitempty"`
 	// Overrides - Request parameters to replace when these models are used. Omitted ones keep the request's values.
 	Overrides *AiGatewayPlaygroundSessionsCreateBodyDraftDefinitionRulesOverrides `json:"overrides,omitempty"`
 }
@@ -107,6 +119,16 @@ type AiGatewayPlaygroundSessionsCreateBodyDraftDefinitionDefaultModels struct {
 	Model string `json:"model"`
 	// Weight - The relative share of requests this model receives among the listed models. Defaults to 1.
 	Weight *float64 `json:"weight,omitempty"`
+}
+
+// AiGatewayPlaygroundSessionsCreateBodyDraftDefinitionDefaultOptimization - How to rank models and limit the cost or quality of each attempt. Active optimization disables stickiness and response caching for this virtual model.
+type AiGatewayPlaygroundSessionsCreateBodyDraftDefinitionDefaultOptimization struct {
+	// Priority - How to select among eligible models. Defaults to weighted. Lowest cost and highest quality use weights to break ties.
+	Priority *string `json:"priority,omitempty"`
+	// MaxEstimatedCostUsd - Maximum estimated cost in USD per attempt, based on uncached input and the output token limit. Models without an estimate are skipped.
+	MaxEstimatedCostUsd *float64 `json:"max_estimated_cost_usd,omitempty"`
+	// MinQuality - Minimum quality score from an approved comparison, from 0 to 100. Models without a current score are skipped.
+	MinQuality *float64 `json:"min_quality,omitempty"`
 }
 
 // AiGatewayPlaygroundSessionsCreateBodyDraftDefinitionDefaultOverrides - Request parameters to replace when these models are used. Omitted ones keep the request's values.
@@ -121,15 +143,17 @@ type AiGatewayPlaygroundSessionsCreateBodyDraftDefinitionDefaultOverrides struct
 
 // AiGatewayPlaygroundSessionsCreateBodyDraftDefinitionDefault - The models to use when no rule matches
 type AiGatewayPlaygroundSessionsCreateBodyDraftDefinitionDefault struct {
-	// Models - The models to use, picked by weight. Models that cannot handle a request (images, tools, context size) are skipped and the rest serve as fallbacks.
+	// Models - The models to use, picked by weight unless a routing priority is set. Models that cannot handle a request (images, tools, context size) are skipped and the rest serve as fallbacks.
 	Models []AiGatewayPlaygroundSessionsCreateBodyDraftDefinitionDefaultModels `json:"models"`
+	// Optimization - How to rank models and limit the cost or quality of each attempt. Active optimization disables stickiness and response caching for this virtual model.
+	Optimization *AiGatewayPlaygroundSessionsCreateBodyDraftDefinitionDefaultOptimization `json:"optimization,omitempty"`
 	// Overrides - Request parameters to replace when these models are used. Omitted ones keep the request's values.
 	Overrides *AiGatewayPlaygroundSessionsCreateBodyDraftDefinitionDefaultOverrides `json:"overrides,omitempty"`
 }
 
 // AiGatewayPlaygroundSessionsCreateBodyDraftDefinitionStickiness - Keeps every request of a conversation on the model its first request was routed to, which preserves prompt caches
 type AiGatewayPlaygroundSessionsCreateBodyDraftDefinitionStickiness struct {
-	// MetadataKey - The request metadata entry that identifies a conversation, e.g. a session id
+	// MetadataKey - The request metadata entry that identifies a conversation, e.g. a session id. Case codes (case_code) are not allowed
 	MetadataKey string `json:"metadata_key"`
 	// TtlSeconds - How long a conversation stays on its model, in seconds. Defaults to 3600.
 	TtlSeconds *float64 `json:"ttl_seconds,omitempty"`
@@ -137,6 +161,8 @@ type AiGatewayPlaygroundSessionsCreateBodyDraftDefinitionStickiness struct {
 
 // AiGatewayPlaygroundSessionsCreateBodyDraftDefinition - Route the virtual model with this unsaved definition. Needs virtual_model_id and takes precedence over version_id.
 type AiGatewayPlaygroundSessionsCreateBodyDraftDefinition struct {
+	// MaxEstimatedRequestCostUsd - Maximum estimated cost in USD across classification, model attempts, safeguard reviews and the gateway fee. Calls without an estimate are blocked. Omit for no request limit.
+	MaxEstimatedRequestCostUsd *float64 `json:"max_estimated_request_cost_usd,omitempty"`
 	// Decision - The decision model that answers the signals. Required with signals.
 	Decision *AiGatewayPlaygroundSessionsCreateBodyDraftDefinitionDecision `json:"decision,omitempty"`
 	// Signals - Questions a decision model answers about each request, keyed by a name of lowercase letters, digits and underscores. Rules read the answers as signals.<name>. The decision model is only called once a rule that reads signals is reached.

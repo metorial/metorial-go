@@ -71,7 +71,7 @@ func (e *AiGatewayRulesetAssignmentsEndpoint) List(instanceId string, params *Ai
 	return &result, nil
 }
 
-// Assign assigns a ruleset to up to 100 consumer groups, consumers or tokens at once. Subjects that already have it keep their assignment. The everyone group cannot be assigned a ruleset, use the global rules instead.
+// Assign assigns a ruleset to up to 100 consumer groups, consumers or tokens. Existing assignments stay in place. Use global rules for the everyone group. Granting access to a server lookup requires gateway management permission.
 func (e *AiGatewayRulesetAssignmentsEndpoint) Assign(instanceId string, rulesetId string, body *AiGatewayRulesetAssignmentsEndpointAssignBody) (*rulesetassignments.AiGatewayRulesetAssignmentsAssignOutput, error) {
 	req := &endpoint.Request{
 		Path: []string{"instances", instanceId, "ai-gateway", "rulesets", rulesetId, "assignments"},
@@ -97,7 +97,7 @@ func (e *AiGatewayRulesetAssignmentsEndpoint) Unassign(instanceId string, rulese
 	return &result, nil
 }
 
-// Set replaces the rulesets assigned to one consumer group, consumer or token with the list you send. Rulesets missing from the list are unassigned.
+// Set replaces the rulesets assigned to one consumer group, consumer or token. Omitted rulesets are unassigned. Granting access to a server lookup requires gateway management permission.
 func (e *AiGatewayRulesetAssignmentsEndpoint) Set(instanceId string, body *AiGatewayRulesetAssignmentsEndpointSetBody) (*rulesetassignments.AiGatewayRulesetAssignmentsSetOutput, error) {
 	req := &endpoint.Request{
 		Path: []string{"instances", instanceId, "ai-gateway", "ruleset-assignments"},

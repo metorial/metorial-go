@@ -45,6 +45,8 @@ type ConsumerSurfacesGetOutput struct {
 	AllowConsumerSkillAuthoring bool `json:"allow_consumer_skill_authoring"`
 	// AllowConsumerSkillPublishing - Consumers can publish skills from this surface.
 	AllowConsumerSkillPublishing bool `json:"allow_consumer_skill_publishing"`
+	// AllowConsumerAiRequests - Consumers can see and flag the AI gateway requests they made, including stored prompts and answers.
+	AllowConsumerAiRequests bool `json:"allow_consumer_ai_requests"`
 	// SkillConfiguration - Skill rules applied to this surface.
 	SkillConfiguration ConsumerSurfacesGetOutputSkillConfiguration `json:"skill_configuration"`
 	// Auth - How consumers sign in to this surface.

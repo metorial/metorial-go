@@ -31,8 +31,12 @@ type PortalsAccessEndpointListParams struct {
 	Search *string `json:"search,omitempty"`
 	// ConsumerGroupId - Only return rules for these consumer groups.
 	ConsumerGroupId *any `json:"consumer_group_id,omitempty"`
-	// ProviderTemplateId - Only return rules for these provider templates.
+	// ConnectorId - Only return rules for these connectors.
+	ConnectorId *any `json:"connector_id,omitempty"`
+	// ProviderTemplateId - Deprecated name of `connector_id`.
 	ProviderTemplateId *any `json:"provider_template_id,omitempty"`
+	// IntegrationId - Only return rules for connectors that include one of these integrations.
+	IntegrationId *any `json:"integration_id,omitempty"`
 	// MagicMcpServerId - Only return rules for these magic MCP servers.
 	MagicMcpServerId *any `json:"magic_mcp_server_id,omitempty"`
 	// SkillId - Only return rules for these skills.
@@ -61,7 +65,7 @@ type PortalsAccessEndpointCreateBody struct {
 	Description *string `json:"description,omitempty"`
 	// Readme - Longer guide shown to consumers.
 	Readme *string `json:"readme,omitempty"`
-	// Access - The integration, skill, or skill set the rule grants access to.
+	// Access - The connector, server, skill, or skill set the rule grants access to.
 	Access any `json:"access"`
 }
 

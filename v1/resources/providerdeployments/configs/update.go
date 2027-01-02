@@ -2,6 +2,7 @@ package configs
 
 import (
 	"encoding/json"
+	"github.com/metorial/metorial-go/v1/nullable"
 	"time"
 )
 
@@ -145,7 +146,13 @@ type ProviderDeploymentsConfigsUpdateOutput struct {
 	// ProviderId - Provider this config belongs to.
 	ProviderId string `json:"provider_id"`
 	// SpecificationId - Specification this config follows.
-	SpecificationId string                                            `json:"specification_id"`
+	SpecificationId string `json:"specification_id"`
+	// Values - Non-sensitive configuration values. Always `null` for encrypted provider configs.
+	Values *map[string]any `json:"values,omitempty"`
+	// InheritedFromCredentialsId - OAuth credentials from which this config inherits values. `null` when no fields are inherited.
+	InheritedFromCredentialsId *string `json:"inherited_from_credentials_id,omitempty"`
+	// InheritedFields - Map of config fields currently inherited from an upstream resource. `null` when no fields are inherited.
+	InheritedFields *map[string]map[string]any                        `json:"inherited_fields,omitempty"`
 	Deployment      *ProviderDeploymentsConfigsUpdateOutputDeployment `json:"deployment,omitempty"`
 	FromVault       *ProviderDeploymentsConfigsUpdateOutputFromVault  `json:"from_vault,omitempty"`
 	// Access - Resource ownership and access settings.
@@ -172,14 +179,18 @@ func MapProviderDeploymentsConfigsUpdateOutputToJSON(v *ProviderDeploymentsConfi
 
 // ProviderDeploymentsConfigsUpdateBody represents the provider deployments configs update body type.
 type ProviderDeploymentsConfigsUpdateBody struct {
-	// Name - Display name.
-	Name *string `json:"name,omitempty"`
-	// Description - Free-text description.
-	Description *string `json:"description,omitempty"`
-	// Metadata - Custom data to identify or organize the provider config. Replaces existing metadata.
-	Metadata *map[string]any `json:"metadata,omitempty"`
+	// Name - Display name. `null` clears it.
+	Name *nullable.Nullable[string] `json:"name,omitempty"`
+	// Description - Free-text description. `null` clears it.
+	Description *nullable.Nullable[string] `json:"description,omitempty"`
+	// Metadata - Custom data to identify or organize the provider config. Replaces existing metadata. `null` clears it.
+	Metadata *nullable.Nullable[map[string]any] `json:"metadata,omitempty"`
 	// ToolFilters - Limits which tools the provider can call. Omitted allows all tools.
 	ToolFilters *any `json:"tool_filters,omitempty"`
+	// Value - Replacement configuration values for plain-visibility configs. Rejected for encrypted configs. Updating values asynchronously propagates inherited fields to downstream auth configs.
+	Value *map[string]any `json:"value,omitempty"`
+	// DetachInheritedFields - Field keys to stop inheriting from upstream OAuth credentials while keeping their current values.
+	DetachInheritedFields *[]string `json:"detach_inherited_fields,omitempty"`
 }
 
 // MapProviderDeploymentsConfigsUpdateBodyFromJSON deserializes JSON data into a ProviderDeploymentsConfigsUpdateBody.
