@@ -39,7 +39,7 @@ func MapSkillsConfigurationsCreateOutputToJSON(v *SkillsConfigurationsCreateOutp
 type SkillsConfigurationsCreateBody struct {
 	// AllowScripts - Allow skills to run scripts.
 	AllowScripts *bool `json:"allow_scripts,omitempty"`
-	// AllowedFileExtensions - File extensions skills may use.
+	// AllowedFileExtensions - File extensions skills may use, with the dot, such as `.md`.
 	AllowedFileExtensions *[]string `json:"allowed_file_extensions,omitempty"`
 	// AllowNonStandardDirectories - Allow skills to write outside the standard directories.
 	AllowNonStandardDirectories *bool `json:"allow_non_standard_directories,omitempty"`

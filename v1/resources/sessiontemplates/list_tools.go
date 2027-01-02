@@ -33,6 +33,8 @@ type SessionTemplatesListToolsOutputItems struct {
 	Object string `json:"object"`
 	// Id - Unique ID.
 	Id string `json:"id"`
+	// Type - What the provider offers under this key. Only a `tool` can be called by an AI client. `prompt` and `resource_template` are MCP prompts and resources. `protocol_method` is a built-in MCP method, such as listing resources.
+	Type string `json:"type"`
 	// Key - Key used to call the tool over MCP.
 	Key string `json:"key"`
 	// Name - Display name.

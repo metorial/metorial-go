@@ -2,6 +2,7 @@ package management
 
 import (
 	"github.com/metorial/metorial-go/v1/internal/endpoint"
+	"github.com/metorial/metorial-go/v1/nullable"
 	"github.com/metorial/metorial-go/v1/resources/providerdeployments/authconfigs"
 )
 
@@ -73,22 +74,28 @@ type ProviderDeploymentsAuthConfigsEndpointCreateBody struct {
 	Metadata *map[string]any `json:"metadata,omitempty"`
 	// ToolFilters - Limits which tools the provider can call. Omitted allows all tools.
 	ToolFilters *any `json:"tool_filters,omitempty"`
-	// ProviderAuthMethodId - The authentication method this config uses (e.g., OAuth, API key)
+	// ProviderId - ID or slug of the provider the account belongs to. Taken from the auth method or the deployment when omitted.
+	ProviderId *string `json:"provider_id,omitempty"`
+	// ProviderAuthMethodId - ID or key of the auth method this config uses. A key also needs `provider_id` or `provider_deployment_id`.
 	ProviderAuthMethodId string `json:"provider_auth_method_id"`
 	// ProviderDeploymentId - The provider deployment this auth config is associated with (if applicable)
 	ProviderDeploymentId *string `json:"provider_deployment_id,omitempty"`
+	// ProviderConfigId - Provider config from which matching auth input fields are inherited when omitted from `value`.
+	ProviderConfigId *string `json:"provider_config_id,omitempty"`
+	// ProviderAuthCredentialsId - OAuth credentials from which matching auth input fields are inherited when omitted from `value`.
+	ProviderAuthCredentialsId *string `json:"provider_auth_credentials_id,omitempty"`
 	// Value - Authentication config payload
 	Value map[string]any `json:"value"`
 }
 
 // ProviderDeploymentsAuthConfigsEndpointUpdateBody contains the request body for Update.
 type ProviderDeploymentsAuthConfigsEndpointUpdateBody struct {
-	// Name - Display name.
-	Name *string `json:"name,omitempty"`
-	// Description - Free-text description.
-	Description *string `json:"description,omitempty"`
-	// Metadata - Custom data to identify or organize the provider auth config. Replaces existing metadata.
-	Metadata *map[string]any `json:"metadata,omitempty"`
+	// Name - Display name. `null` clears it.
+	Name *nullable.Nullable[string] `json:"name,omitempty"`
+	// Description - Free-text description. `null` clears it.
+	Description *nullable.Nullable[string] `json:"description,omitempty"`
+	// Metadata - Custom data to identify or organize the provider auth config. Replaces existing metadata. `null` clears it.
+	Metadata *nullable.Nullable[map[string]any] `json:"metadata,omitempty"`
 	// ToolFilters - Limits which tools the provider can call. Omitted allows all tools.
 	ToolFilters *any `json:"tool_filters,omitempty"`
 }
@@ -122,7 +129,7 @@ func (e *ProviderDeploymentsAuthConfigsEndpoint) Get(instanceId string, provider
 	return &result, nil
 }
 
-// Create creates a provider auth config.
+// Create creates a provider auth config. Supplying an OAuth or access token fails with `auth_config_import_disabled` if the project doesn't allow auth config imports.
 func (e *ProviderDeploymentsAuthConfigsEndpoint) Create(instanceId string, body *ProviderDeploymentsAuthConfigsEndpointCreateBody) (*authconfigs.ProviderDeploymentsAuthConfigsCreateOutput, error) {
 	req := &endpoint.Request{
 		Path: []string{"instances", instanceId, "provider-auth-configs"},

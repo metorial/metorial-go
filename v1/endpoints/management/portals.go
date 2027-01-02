@@ -2,6 +2,7 @@ package management
 
 import (
 	"github.com/metorial/metorial-go/v1/internal/endpoint"
+	"github.com/metorial/metorial-go/v1/nullable"
 	"github.com/metorial/metorial-go/v1/resources/portals"
 )
 
@@ -45,14 +46,20 @@ type PortalsEndpointCreateBody struct {
 	AllowConsumerSkillAuthoring *bool `json:"allow_consumer_skill_authoring,omitempty"`
 	// AllowConsumerSkillPublishing - Whether consumers can publish skills on the portal.
 	AllowConsumerSkillPublishing *bool `json:"allow_consumer_skill_publishing,omitempty"`
+	// AllowConsumerAiRequests - Whether consumers can see and flag their own AI gateway requests on the portal, including prompts and answers while those are stored. Defaults to `false`.
+	AllowConsumerAiRequests *bool `json:"allow_consumer_ai_requests,omitempty"`
+	// ToolMode - `tools` lists every tool. `hybrid_readonly` and `hybrid` also list tools to search tools and run code; code can call read-only tools or every tool. `code` lists only the search and code tools. Defaults to `hybrid_readonly`.
+	ToolMode *string `json:"tool_mode,omitempty"`
+	// AllowClientToolMode - Whether clients can choose another mode for their connection by adding `?tool_mode=<mode>` to the connection URL. Defaults to `true`.
+	AllowClientToolMode *bool `json:"allow_client_tool_mode,omitempty"`
 }
 
 // PortalsEndpointUpdateBody contains the request body for Update.
 type PortalsEndpointUpdateBody struct {
 	// Name - Display name.
 	Name *string `json:"name,omitempty"`
-	// Description - Free-text description.
-	Description *string `json:"description,omitempty"`
+	// Description - Free-text description. `null` clears it.
+	Description *nullable.Nullable[string] `json:"description,omitempty"`
 	// AllowedRedirectUrlFilters - Redirect URL patterns consumers may return to after signing in.
 	AllowedRedirectUrlFilters *[]map[string]any `json:"allowed_redirect_url_filters,omitempty"`
 	// SessionExpiryTimeInSeconds - How long consumer sessions stay valid, in seconds.
@@ -61,6 +68,12 @@ type PortalsEndpointUpdateBody struct {
 	AllowConsumerSkillAuthoring *bool `json:"allow_consumer_skill_authoring,omitempty"`
 	// AllowConsumerSkillPublishing - Whether consumers can publish skills on the portal.
 	AllowConsumerSkillPublishing *bool `json:"allow_consumer_skill_publishing,omitempty"`
+	// AllowConsumerAiRequests - Whether consumers can see and flag their own AI gateway requests on the portal, including prompts and answers while those are stored.
+	AllowConsumerAiRequests *bool `json:"allow_consumer_ai_requests,omitempty"`
+	// ToolMode - `tools` lists every tool. `hybrid_readonly` and `hybrid` also list tools to search tools and run code; code can call read-only tools or every tool. `code` lists only the search and code tools.
+	ToolMode *string `json:"tool_mode,omitempty"`
+	// AllowClientToolMode - Whether clients can choose another mode for their connection by adding `?tool_mode=<mode>` to the connection URL.
+	AllowClientToolMode *bool `json:"allow_client_tool_mode,omitempty"`
 	// SkillConfiguration - Skill settings for the portal.
 	SkillConfiguration *map[string]any `json:"skill_configuration,omitempty"`
 }

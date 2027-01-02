@@ -2,6 +2,7 @@ package endpoints
 
 import (
 	"github.com/metorial/metorial-go/v1/internal/endpoint"
+	"github.com/metorial/metorial-go/v1/nullable"
 	"github.com/metorial/metorial-go/v1/resources/customproviders"
 )
 
@@ -31,6 +32,8 @@ type CustomProvidersEndpointListParams struct {
 	Status *any `json:"status,omitempty"`
 	// Type - Only return custom providers with one of these types.
 	Type *any `json:"type,omitempty"`
+	// IsDeployed - `false` returns only custom providers that never deployed successfully, `true` only the others.
+	IsDeployed *bool `json:"is_deployed,omitempty"`
 	// Id - Only return custom providers with one of these IDs.
 	Id *any `json:"id,omitempty"`
 	// ProviderId - Only return custom providers linked to one of these provider IDs (matches providers connected to sessions).
@@ -51,6 +54,12 @@ type CustomProvidersEndpointCreateBody struct {
 	Description *string `json:"description,omitempty"`
 	// Metadata - Custom data to identify or organize the custom provider.
 	Metadata *map[string]any `json:"metadata,omitempty"`
+	// ImageFileId - File to use as the image, uploaded with the `provider_image` purpose. `null` restores the default image.
+	ImageFileId *nullable.Nullable[string] `json:"image_file_id,omitempty"`
+	// CategoryIds - Provider categories to assign. Replaces the existing categories.
+	CategoryIds *[]string `json:"category_ids,omitempty"`
+	// GroupIds - Provider groups to put the provider in. Replaces its existing groups in this instance.
+	GroupIds *[]string `json:"group_ids,omitempty"`
 	// From - Source the provider runs from.
 	From any `json:"from"`
 	// Config - Configuration schema and transformer for the provider.
@@ -61,12 +70,20 @@ type CustomProvidersEndpointCreateBody struct {
 type CustomProvidersEndpointUpdateBody struct {
 	// Name - Display name for the custom provider.
 	Name *string `json:"name,omitempty"`
-	// Description - Free-text description.
-	Description *string `json:"description,omitempty"`
-	// Metadata - Custom data to identify or organize the custom provider.
-	Metadata *map[string]any `json:"metadata,omitempty"`
+	// Description - Free-text description. `null` clears it.
+	Description *nullable.Nullable[string] `json:"description,omitempty"`
+	// Metadata - Custom data to identify or organize the custom provider. Replaces existing metadata. `null` clears it.
+	Metadata *nullable.Nullable[map[string]any] `json:"metadata,omitempty"`
 	// Readme - README content in markdown format
 	Readme *string `json:"readme,omitempty"`
+	// ImageFileId - File to use as the image, uploaded with the `provider_image` purpose. `null` restores the default image.
+	ImageFileId *nullable.Nullable[string] `json:"image_file_id,omitempty"`
+	// CategoryIds - Provider categories to assign. Replaces the existing categories.
+	CategoryIds *[]string `json:"category_ids,omitempty"`
+	// GroupIds - Provider groups to put the provider in. Replaces its existing groups in this instance.
+	GroupIds *[]string `json:"group_ids,omitempty"`
+	// Repository - Repository to deploy the code from. `null` disconnects the repository and keeps its current code. Only for `function` providers.
+	Repository *nullable.Nullable[any] `json:"repository,omitempty"`
 }
 
 // List returns a paginated list of custom providers.

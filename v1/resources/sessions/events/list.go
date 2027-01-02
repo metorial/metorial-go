@@ -11,6 +11,10 @@ type SessionsEventsListOutputItemsConnectionUsage struct {
 	TotalProductiveClientMessageCount float64 `json:"total_productive_client_message_count"`
 	// TotalProductiveProviderMessageCount - Total productive provider messages
 	TotalProductiveProviderMessageCount float64 `json:"total_productive_provider_message_count"`
+	// FlowBlockedCallCount - Tool calls a connector flow stopped before they reached the provider.
+	FlowBlockedCallCount float64 `json:"flow_blocked_call_count"`
+	// FlowFlaggedCallCount - Tool calls a connector flow let through where its guards reported findings.
+	FlowFlaggedCallCount float64 `json:"flow_flagged_call_count"`
 }
 
 // SessionsEventsListOutputItemsConnectionMcp - MCP connection details
@@ -77,6 +81,8 @@ type SessionsEventsListOutputItemsConnection struct {
 	ConnectionState string `json:"connection_state"`
 	// Transport - Transport protocol used
 	Transport string `json:"transport"`
+	// ToolMode - Mode the connection used, `null` when unknown. `tools` lists every tool. `hybrid_readonly` and `hybrid` also list tools to search tools and run code; code can call read-only tools or every tool. `code` lists only the search and code tools.
+	ToolMode *string `json:"tool_mode,omitempty"`
 	// Usage - Usage statistics
 	Usage SessionsEventsListOutputItemsConnectionUsage `json:"usage"`
 	// Mcp - MCP connection details
@@ -278,6 +284,8 @@ type SessionsEventsListOutputItemsMessageToolCallTool struct {
 	Object string `json:"object"`
 	// Id - Unique ID.
 	Id string `json:"id"`
+	// Type - What the provider offers under this key. Only a `tool` can be called by an AI client. `prompt` and `resource_template` are MCP prompts and resources. `protocol_method` is a built-in MCP method, such as listing resources.
+	Type string `json:"type"`
 	// Key - Key used to call the tool over MCP.
 	Key string `json:"key"`
 	// Name - Display name.
@@ -321,6 +329,8 @@ type SessionsEventsListOutputItemsMessageToolCallError struct {
 	Status string `json:"status"`
 	// SessionId - Session the error occurred in.
 	SessionId string `json:"session_id"`
+	// SessionProviderId - Session provider the error belongs to. `null` when there is none, and for older errors.
+	SessionProviderId *string `json:"session_provider_id,omitempty"`
 	// ProviderRunId - Provider run the error belongs to. `null` when there is none.
 	ProviderRunId *string `json:"provider_run_id,omitempty"`
 	// ConnectionId - Connection the error belongs to. `null` when there is none.
@@ -345,7 +355,7 @@ type SessionsEventsListOutputItemsMessageToolCall struct {
 	ToolKey string `json:"tool_key"`
 	// Type - Always `tool_call`.
 	Type string `json:"type"`
-	// Status - `waiting_for_response` until the tool replies.
+	// Status - `waiting_for_response` until the tool replies. `failed` when the call errored or the tool answered with `isError`.
 	Status string `json:"status"`
 	// Source - Whether the client or the provider made the call.
 	Source string `json:"source"`
@@ -367,7 +377,7 @@ type SessionsEventsListOutputItemsMessageToolCall struct {
 	Error                *SessionsEventsListOutputItemsMessageToolCallError                `json:"error,omitempty"`
 	// Input - Input data passed to the tool call. Bodies larger than 16 KB in list responses, or larger than 1 MB when retrieving by ID, are replaced with a session.message.omitted_body object.
 	Input *map[string]any `json:"input,omitempty"`
-	// Output - Output data returned from the tool call. Bodies larger than 16 KB in list responses, or larger than 1 MB when retrieving by ID, are replaced with a session.message.omitted_body object.
+	// Output - What the tool returned: its structured content, the JSON object in a single text result, that text item when it holds no JSON object, or else the whole MCP result. A result with `isError` is always returned whole. Bodies larger than 16 KB in list responses, or larger than 1 MB when retrieving by ID, are replaced with a session.message.omitted_body object.
 	Output *map[string]any `json:"output,omitempty"`
 	// CreatedAt - Creation time.
 	CreatedAt time.Time `json:"created_at"`
@@ -477,6 +487,8 @@ type SessionsEventsListOutputItemsMessageError struct {
 	Status string `json:"status"`
 	// SessionId - Session the error occurred in.
 	SessionId string `json:"session_id"`
+	// SessionProviderId - Session provider the error belongs to. `null` when there is none, and for older errors.
+	SessionProviderId *string `json:"session_provider_id,omitempty"`
 	// ProviderRunId - Provider run the error belongs to. `null` when there is none.
 	ProviderRunId *string `json:"provider_run_id,omitempty"`
 	// ConnectionId - Connection the error belongs to. `null` when there is none.
@@ -543,6 +555,8 @@ type SessionsEventsListOutputItemsError struct {
 	Status string `json:"status"`
 	// SessionId - Session the error occurred in.
 	SessionId string `json:"session_id"`
+	// SessionProviderId - Session provider the error belongs to. `null` when there is none, and for older errors.
+	SessionProviderId *string `json:"session_provider_id,omitempty"`
 	// ProviderRunId - Provider run the error belongs to. `null` when there is none.
 	ProviderRunId *string `json:"provider_run_id,omitempty"`
 	// ConnectionId - Connection the error belongs to. `null` when there is none.

@@ -38,7 +38,7 @@ type AiGatewayVirtualModelTemplatesListOutputItems struct {
 	Description string `json:"description"`
 	// Parameters - The models to choose when creating a virtual model from the template
 	Parameters []AiGatewayVirtualModelTemplatesListOutputItemsParameters `json:"parameters"`
-	// UsesDecisionModel - Whether the template asks a decision model about each request, which is billed per call
+	// UsesDecisionModel - The template uses a decision model when a rule needs signals. Metorial bills calls through its own provider.
 	UsesDecisionModel bool `json:"uses_decision_model"`
 	// DecisionModel - The decision model the template uses. Null when it uses none.
 	DecisionModel *AiGatewayVirtualModelTemplatesListOutputItemsDecisionModel `json:"decision_model,omitempty"`

@@ -82,8 +82,8 @@ type SkillsEndpointUpdateBody struct {
 	Description *nullable.Nullable[string] `json:"description,omitempty"`
 	// ClientName - Client-facing skill name. Lowercase letters, numbers, and hyphens.
 	ClientName *string `json:"client_name,omitempty"`
-	// ClientDescription - Client-facing description.
-	ClientDescription *string `json:"client_description,omitempty"`
+	// ClientDescription - Client-facing description. `null` clears it.
+	ClientDescription *nullable.Nullable[string] `json:"client_description,omitempty"`
 	// License - License terms for the skill. `null` clears it.
 	License *nullable.Nullable[string] `json:"license,omitempty"`
 	// Compatibility - Compatibility notes for the skill. `null` clears it.

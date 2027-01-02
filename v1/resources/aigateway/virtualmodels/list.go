@@ -19,9 +19,9 @@ type AiGatewayVirtualModelsListOutputItemsCurrentVersionDefinitionDecisionContex
 
 // AiGatewayVirtualModelsListOutputItemsCurrentVersionDefinitionDecision - The decision model that answers the signals. Null when the virtual model has no signals.
 type AiGatewayVirtualModelsListOutputItemsCurrentVersionDefinitionDecision struct {
-	// Model - The decision model that answers the signals
+	// Model - The decision model that answers the signals. self-hosted runs the model of your own self-hosted-decisions connection.
 	Model string `json:"model"`
-	// ConnectionId - The ID of your own provider connection the decision model runs on. Null uses Metorial's, billed per call.
+	// ConnectionId - The ID of your own provider connection the decision model runs on. Null uses the instance's default connection for the model, or else Metorial's, billed per call. self-hosted never runs on Metorial's.
 	ConnectionId *string `json:"connection_id,omitempty"`
 	// TimeoutMs - How long to wait for the decision model, in milliseconds. Null uses 400.
 	TimeoutMs *float64 `json:"timeout_ms,omitempty"`
@@ -37,6 +37,16 @@ type AiGatewayVirtualModelsListOutputItemsCurrentVersionDefinitionRulesModels st
 	Model string `json:"model"`
 	// Weight - The relative share of requests this model receives among the listed models. Null counts as 1.
 	Weight *float64 `json:"weight,omitempty"`
+}
+
+// AiGatewayVirtualModelsListOutputItemsCurrentVersionDefinitionRulesOptimization represents the ai gateway virtual models list output items current version definition rules optimization type.
+type AiGatewayVirtualModelsListOutputItemsCurrentVersionDefinitionRulesOptimization struct {
+	// Priority - How the gateway ranks eligible models. Defaults to weighted.
+	Priority *string `json:"priority,omitempty"`
+	// MaxEstimatedCostUsd - Maximum estimated cost in USD per attempt.
+	MaxEstimatedCostUsd *float64 `json:"max_estimated_cost_usd,omitempty"`
+	// MinQuality - Minimum approved comparison score, from 0 to 100.
+	MinQuality *float64 `json:"min_quality,omitempty"`
 }
 
 // AiGatewayVirtualModelsListOutputItemsCurrentVersionDefinitionRulesOverrides - Request parameters replaced when these models are used
@@ -58,7 +68,8 @@ type AiGatewayVirtualModelsListOutputItemsCurrentVersionDefinitionRules struct {
 	// When - A CEL expression that selects the rule when it evaluates to true. It can read request, metadata, token, signals and now.
 	When string `json:"when"`
 	// Models - The models to use, picked by weight. Models that cannot handle a request (images, tools, context size) are skipped and the rest serve as fallbacks.
-	Models []AiGatewayVirtualModelsListOutputItemsCurrentVersionDefinitionRulesModels `json:"models"`
+	Models       []AiGatewayVirtualModelsListOutputItemsCurrentVersionDefinitionRulesModels      `json:"models"`
+	Optimization *AiGatewayVirtualModelsListOutputItemsCurrentVersionDefinitionRulesOptimization `json:"optimization,omitempty"`
 	// Overrides - Request parameters replaced when these models are used
 	Overrides *AiGatewayVirtualModelsListOutputItemsCurrentVersionDefinitionRulesOverrides `json:"overrides,omitempty"`
 }
@@ -69,6 +80,16 @@ type AiGatewayVirtualModelsListOutputItemsCurrentVersionDefinitionDefaultModels 
 	Model string `json:"model"`
 	// Weight - The relative share of requests this model receives among the listed models. Null counts as 1.
 	Weight *float64 `json:"weight,omitempty"`
+}
+
+// AiGatewayVirtualModelsListOutputItemsCurrentVersionDefinitionDefaultOptimization represents the ai gateway virtual models list output items current version definition default optimization type.
+type AiGatewayVirtualModelsListOutputItemsCurrentVersionDefinitionDefaultOptimization struct {
+	// Priority - How the gateway ranks eligible models. Defaults to weighted.
+	Priority *string `json:"priority,omitempty"`
+	// MaxEstimatedCostUsd - Maximum estimated cost in USD per attempt.
+	MaxEstimatedCostUsd *float64 `json:"max_estimated_cost_usd,omitempty"`
+	// MinQuality - Minimum approved comparison score, from 0 to 100.
+	MinQuality *float64 `json:"min_quality,omitempty"`
 }
 
 // AiGatewayVirtualModelsListOutputItemsCurrentVersionDefinitionDefaultOverrides - Request parameters replaced when these models are used
@@ -84,7 +105,8 @@ type AiGatewayVirtualModelsListOutputItemsCurrentVersionDefinitionDefaultOverrid
 // AiGatewayVirtualModelsListOutputItemsCurrentVersionDefinitionDefault - The models used when no rule matches
 type AiGatewayVirtualModelsListOutputItemsCurrentVersionDefinitionDefault struct {
 	// Models - The models to use, picked by weight. Models that cannot handle a request (images, tools, context size) are skipped and the rest serve as fallbacks.
-	Models []AiGatewayVirtualModelsListOutputItemsCurrentVersionDefinitionDefaultModels `json:"models"`
+	Models       []AiGatewayVirtualModelsListOutputItemsCurrentVersionDefinitionDefaultModels      `json:"models"`
+	Optimization *AiGatewayVirtualModelsListOutputItemsCurrentVersionDefinitionDefaultOptimization `json:"optimization,omitempty"`
 	// Overrides - Request parameters replaced when these models are used
 	Overrides *AiGatewayVirtualModelsListOutputItemsCurrentVersionDefinitionDefaultOverrides `json:"overrides,omitempty"`
 }
@@ -99,6 +121,8 @@ type AiGatewayVirtualModelsListOutputItemsCurrentVersionDefinitionStickiness str
 
 // AiGatewayVirtualModelsListOutputItemsCurrentVersionDefinition - How the virtual model picks a model for each request
 type AiGatewayVirtualModelsListOutputItemsCurrentVersionDefinition struct {
+	// MaxEstimatedRequestCostUsd - Maximum estimated cost in USD across classification, model attempts, safeguard reviews and the gateway fee. `null` means no request limit.
+	MaxEstimatedRequestCostUsd *float64 `json:"max_estimated_request_cost_usd,omitempty"`
 	// Decision - The decision model that answers the signals. Null when the virtual model has no signals.
 	Decision *AiGatewayVirtualModelsListOutputItemsCurrentVersionDefinitionDecision `json:"decision,omitempty"`
 	// Signals - Questions a decision model answers about each request, keyed by name. Rules read the answers as signals.<name>. Null when there are none.
@@ -123,13 +147,19 @@ type AiGatewayVirtualModelsListOutputItemsCurrentVersion struct {
 	Definition AiGatewayVirtualModelsListOutputItemsCurrentVersionDefinition `json:"definition"`
 	// TargetModels - The catalog slugs of every model the definition can route to
 	TargetModels []string `json:"target_models"`
+	// ComparisonIds - Comparisons the version went live with. Empty when it needed none or was published without one.
+	ComparisonIds []string `json:"comparison_ids"`
+	// ComparisonMissing - Whether a model in the version still lacks a passing comparison, because it went live without one while the instance required them. Restoring such a version needs one.
+	ComparisonMissing bool `json:"comparison_missing"`
+	// BypassReason - Why the version was published without a comparison it needed. `null` when it was not.
+	BypassReason *string `json:"bypass_reason,omitempty"`
 	// CreatedAt - When the version was created
 	CreatedAt time.Time `json:"created_at"`
 }
 
 // AiGatewayVirtualModelsListOutputItemsWarnings represents the ai gateway virtual models list output items warnings type.
 type AiGatewayVirtualModelsListOutputItemsWarnings struct {
-	// Code - slug_shadows_model: the slug also names a catalog model, which requests for it can no longer reach. model_unavailable: a suggested model was used that the instance cannot route to yet, e.g. because no provider connection serves it.
+	// Code - slug_shadows_model: the slug also names a catalog model, which requests for it can no longer reach. model_unavailable: a suggested model was used that the instance cannot route to yet, e.g. because no provider connection serves it. case_code_unavailable: a rule reads `case_code`, which rules can’t see.
 	Code string `json:"code"`
 	// Message - A human-readable description of the warning
 	Message string `json:"message"`

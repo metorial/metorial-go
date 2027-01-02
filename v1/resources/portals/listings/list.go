@@ -19,7 +19,7 @@ type PortalsListingsListOutputItemsAccessProviderTemplate struct {
 	Description *string `json:"description,omitempty"`
 	// Metadata - Custom data you attach to identify or organize this record.
 	Metadata map[string]any `json:"metadata"`
-	// IntegrationId - Integration the template was created from. `null` when it wasn’t created from one.
+	// IntegrationId - First integration of this connector. `null` only while the connector has no integration.
 	IntegrationId *string `json:"integration_id,omitempty"`
 	// CreatedAt - Creation time.
 	CreatedAt time.Time `json:"created_at"`
@@ -33,7 +33,7 @@ type PortalsListingsListOutputItemsAccessMagicMcpServer struct {
 	Object string `json:"object"`
 	// Id - Unique ID.
 	Id string `json:"id"`
-	// Status - `archived` once the server is deleted.
+	// Status - `disabled` while the project doesn’t allow portal users to create their own servers. `archived` once the server is deleted.
 	Status string `json:"status"`
 	// Name - Display name.
 	Name *string `json:"name,omitempty"`
@@ -122,6 +122,8 @@ type PortalsListingsListOutputItems struct {
 	Readme *string `json:"readme,omitempty"`
 	// IsDiscoverable - Whether every consumer on the portal can find this listing in the catalog and request access. When false, only consumers who already have access through one of their groups see it.
 	IsDiscoverable bool `json:"is_discoverable"`
+	// IntegrationId - Integration the listing is for. `null` unless the listing is for an integration.
+	IntegrationId *string `json:"integration_id,omitempty"`
 	// Access - The integration, skill, or skill set the listing is for.
 	Access PortalsListingsListOutputItemsAccess `json:"access"`
 	// Groups - Catalog sections the listing appears in, in display order.
@@ -182,8 +184,12 @@ type PortalsListingsListQuery struct {
 	Search *string `json:"search,omitempty"`
 	// ConsumerSurfaceProviderGroupId - Only return listings in these provider groups.
 	ConsumerSurfaceProviderGroupId *any `json:"consumer_surface_provider_group_id,omitempty"`
-	// ProviderTemplateId - Only return listings for these provider templates.
+	// ConnectorId - Only return listings for these connectors.
+	ConnectorId *any `json:"connector_id,omitempty"`
+	// ProviderTemplateId - Deprecated name of `connector_id`.
 	ProviderTemplateId *any `json:"provider_template_id,omitempty"`
+	// IntegrationId - Only return listings of connectors that include one of these integrations.
+	IntegrationId *any `json:"integration_id,omitempty"`
 	// MagicMcpServerId - Only return listings for these magic MCP servers.
 	MagicMcpServerId *any `json:"magic_mcp_server_id,omitempty"`
 	// SkillId - Only return listings for these skills.

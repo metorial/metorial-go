@@ -5,6 +5,22 @@ import (
 	"time"
 )
 
+// ProviderIssuesListOutputItemsConnectorFlow - Where in a connector flow the issue comes from. `null` for issues of other types.
+type ProviderIssuesListOutputItemsConnectorFlow struct {
+	// Object - String representing the object’s type.
+	Object string `json:"object"`
+	// ConnectorId - Connector the flow belongs to. `null` once the flow is deleted.
+	ConnectorId *string `json:"connector_id,omitempty"`
+	// ConnectorFlowId - Flow that handled the calls. `null` once the flow is deleted.
+	ConnectorFlowId *string `json:"connector_flow_id,omitempty"`
+	// NodeId - Block in the flow the issue is about. `null` when no single block decided.
+	NodeId *string `json:"node_id,omitempty"`
+	// BlockType - Kind of block. `null` when it isn’t known.
+	BlockType *string `json:"block_type,omitempty"`
+	// BlockLabel - Name the block has in the published flow. `null` when it has none or is no longer part of the flow.
+	BlockLabel *string `json:"block_label,omitempty"`
+}
+
 // ProviderIssuesListOutputItemsDailyOccurrences represents the provider issues list output items daily occurrences type.
 type ProviderIssuesListOutputItemsDailyOccurrences struct {
 	// StartsAt - Start of the day
@@ -21,13 +37,15 @@ type ProviderIssuesListOutputItems struct {
 	Object string `json:"object"`
 	// Id - Unique ID.
 	Id string `json:"id"`
-	// Type - Where the issue comes from: a failed provider or tool call, a provider authentication failure, or a ProtoGuard detection on session traffic
+	// Status - Whether someone resolved the issue. A resolved issue opens again when it occurs again.
+	Status string `json:"status"`
+	// Type - Where the issue comes from: a failed provider or tool call, a provider authentication failure, a ProtoGuard detection on session traffic, a failed health check, or a connector flow that blocked or flagged calls or has a block that failed.
 	Type string `json:"type"`
-	// Subtype - The more specific kind within the type: the error type for provider and auth errors, the filter key for ProtoGuard warnings
+	// Subtype - The more specific kind within the type: the error type for provider and auth errors, the filter key for ProtoGuard warnings. For connector flows: `rate_limited`, `tool_filtered`, `access_denied`, `arguments_rejected` and `guard_blocked` for blocked calls, `guard_flagged` for findings on calls that were let through, `block_failed` and `block_timed_out` for blocks that broke and stopped the call, `block_bypassed` for blocks that broke while the call went on.
 	Subtype string `json:"subtype"`
 	// Severity - How severe the issue is
 	Severity string `json:"severity"`
-	// Code - Error code, or the ProtoGuard issue type for ProtoGuard warnings
+	// Code - Error code, or the ProtoGuard issue type for ProtoGuard warnings. For connector flows, the code the block stopped or failed with.
 	Code string `json:"code"`
 	// Message - Human-readable summary of the issue
 	Message string `json:"message"`
@@ -35,6 +53,8 @@ type ProviderIssuesListOutputItems struct {
 	ProviderId *string `json:"provider_id,omitempty"`
 	// ProtoguardFilterId - The ProtoGuard filter that raised the warning, for ProtoGuard warnings
 	ProtoguardFilterId *string `json:"protoguard_filter_id,omitempty"`
+	// ConnectorFlow - Where in a connector flow the issue comes from. `null` for issues of other types.
+	ConnectorFlow *ProviderIssuesListOutputItemsConnectorFlow `json:"connector_flow,omitempty"`
 	// OccurrenceCount - Total number of times the issue occurred
 	OccurrenceCount float64 `json:"occurrence_count"`
 	// DailyOccurrences - Occurrences per day over the last 30 days, for days with any occurrence
@@ -43,6 +63,8 @@ type ProviderIssuesListOutputItems struct {
 	FirstSeenAt time.Time `json:"first_seen_at"`
 	// LastSeenAt - When the issue most recently occurred
 	LastSeenAt time.Time `json:"last_seen_at"`
+	// ResolvedAt - When the issue was resolved. `null` while it is open.
+	ResolvedAt *time.Time `json:"resolved_at,omitempty"`
 	// CreatedAt - Creation time.
 	CreatedAt time.Time `json:"created_at"`
 }
@@ -109,19 +131,43 @@ type ProviderIssuesListQuery struct {
 	Cursor *string `json:"cursor,omitempty"`
 	// Order - Sort direction.
 	Order *string `json:"order,omitempty"`
+	// Status - Filter by issue status. Without it, open and resolved issues are returned.
+	Status *any `json:"status,omitempty"`
 	// Type - Filter by issue type(s)
 	Type *any `json:"type,omitempty"`
+	// Subtype - Only return issues with one of these subtypes. Issue types have their own subtypes, so this leaves out the other types.
+	Subtype *any `json:"subtype,omitempty"`
+	// ExcludeSubtype - Leave out issues with one of these subtypes. Issues of other types and subtypes are still returned.
+	ExcludeSubtype *any `json:"exclude_subtype,omitempty"`
 	// Severity - Filter by severity
 	Severity *any `json:"severity,omitempty"`
 	// Id - Filter by provider issue ID(s)
 	Id *any `json:"id,omitempty"`
 	// ProviderId - Filter by provider ID(s)
 	ProviderId *any `json:"provider_id,omitempty"`
+	// ConnectorId - Only return issues from the flow of one of these connectors. Only `connector_flow` issues have a connector.
+	ConnectorId *any `json:"connector_id,omitempty"`
+	// UsedConnectorId - Only return issues that calls made through one of these connectors ran into. Unlike `connector_id`, it includes issues of every type that has calls.
+	UsedConnectorId *any `json:"used_connector_id,omitempty"`
+	// AgentId - Only return issues that calls of one of these agents ran into
+	AgentId *any `json:"agent_id,omitempty"`
+	// ConsumerProfileId - Only return issues that calls made for one of these consumer profiles ran into
+	ConsumerProfileId *any `json:"consumer_profile_id,omitempty"`
+	// ConsumerGroupId - Only return issues that calls made for a member of one of these consumer groups ran into
+	ConsumerGroupId *any `json:"consumer_group_id,omitempty"`
+	// ToolId - Only return issues that calls of one of these tools ran into. Takes tool IDs and the names tools are called by.
+	ToolId *any `json:"tool_id,omitempty"`
+	// ProviderDeploymentId - Only return issues that occurred on one of these provider deployments
+	ProviderDeploymentId *any `json:"provider_deployment_id,omitempty"`
+	// ProviderConfigId - Only return issues that occurred with one of these provider configs
+	ProviderConfigId *any `json:"provider_config_id,omitempty"`
+	// ProviderAuthConfigId - Only return issues that occurred with one of these provider auth configs
+	ProviderAuthConfigId *any `json:"provider_auth_config_id,omitempty"`
 	// LastSeenAt - Only return results whose provider issue last occurrence time is in this range. Set `gt`, `lt`, or both.
 	LastSeenAt *ProviderIssuesListQueryLastSeenAt `json:"last_seen_at,omitempty"`
 	// CreatedAt - Only return results whose provider issue creation time is in this range. Set `gt`, `lt`, or both.
 	CreatedAt *ProviderIssuesListQueryCreatedAt `json:"created_at,omitempty"`
-	// Search - Search by issue ID, code, subtype or message, or by the name of the related provider
+	// Search - Search by issue ID, code, subtype or message, or by the name of a related provider, agent, consumer or tool
 	Search *string `json:"search,omitempty"`
 }
 

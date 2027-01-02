@@ -114,7 +114,7 @@ type AiGatewayModelsResolveOutput struct {
 	Requested string `json:"requested"`
 	// Request - How the requested model string was parsed
 	Request AiGatewayModelsResolveOutputRequest `json:"request"`
-	// Via - How the name was matched to a catalog model. slug: it is the model's slug. alias: it is a name a provider, SDK or Metorial uses for the model, e.g. a dated snapshot id. key: it matches such a name once case, separators and date formats are normalized. offering: it pinned a provider and is one of that provider's ids for the model.
+	// Via - `slug` and `alias` match exact names. `key` matches a normalized name. `offering` matches a pinned provider’s model ID. `custom` selects a custom provider, including mapped catalog models.
 	Via   string                            `json:"via"`
 	Model AiGatewayModelsResolveOutputModel `json:"model"`
 }

@@ -67,8 +67,12 @@ type IntegrationsProvidersCreateOutput struct {
 	ProviderId string `json:"provider_id"`
 	// DeploymentId - Deployment the provider runs with.
 	DeploymentId string `json:"deployment_id"`
+	// ProviderVersionId - Provider version the deployment is pinned to. `null` while it follows the current version.
+	ProviderVersionId *string `json:"provider_version_id,omitempty"`
 	// AuthMethodId - Auth method the provider runs with. `null` when none is set.
 	AuthMethodId *string `json:"auth_method_id,omitempty"`
+	// AuthMethodKey - Key of the auth method the provider runs with. Unlike the ID, it stays the same across provider versions. `null` when none is set.
+	AuthMethodKey *string `json:"auth_method_key,omitempty"`
 	// AuthCredentialsId - Credentials the provider runs with. `null` when none are set.
 	AuthCredentialsId *string                                  `json:"auth_credentials_id,omitempty"`
 	Config            *IntegrationsProvidersCreateOutputConfig `json:"config,omitempty"`
@@ -106,11 +110,11 @@ type IntegrationsProvidersCreateBodyCallbacks struct {
 type IntegrationsProvidersCreateBody struct {
 	// IntegrationId - Integration the provider belongs to.
 	IntegrationId string `json:"integration_id"`
-	// ProviderId - Provider to add to the integration.
+	// ProviderId - ID or slug of the provider to add to the integration.
 	ProviderId string `json:"provider_id"`
 	// ProviderDeploymentId - Deployment the provider runs with.
 	ProviderDeploymentId string `json:"provider_deployment_id"`
-	// ProviderAuthMethodId - Auth method the provider runs with. Omitted leaves it unset.
+	// ProviderAuthMethodId - ID or key of the auth method the provider runs with. Omitted picks one that fits.
 	ProviderAuthMethodId *string `json:"provider_auth_method_id,omitempty"`
 	// ProviderAuthCredentialsId - Credentials the provider runs with. Omitted leaves them unset.
 	ProviderAuthCredentialsId *string `json:"provider_auth_credentials_id,omitempty"`

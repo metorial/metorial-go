@@ -2,6 +2,7 @@ package endpoints
 
 import (
 	"github.com/metorial/metorial-go/v1/internal/endpoint"
+	"github.com/metorial/metorial-go/v1/nullable"
 	"github.com/metorial/metorial-go/v1/resources/portals/consumergroups"
 )
 
@@ -47,8 +48,8 @@ type PortalsConsumerGroupsEndpointCreateBody struct {
 type PortalsConsumerGroupsEndpointUpdateBody struct {
 	// Name - Display name.
 	Name *string `json:"name,omitempty"`
-	// Description - Free-text description.
-	Description *string `json:"description,omitempty"`
+	// Description - Free-text description. `null` clears it.
+	Description *nullable.Nullable[string] `json:"description,omitempty"`
 	// IsDefault - Whether this is a default group on the portal.
 	IsDefault *bool `json:"is_default,omitempty"`
 }

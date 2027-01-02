@@ -2,8 +2,45 @@ package customproviders
 
 import (
 	"encoding/json"
+	"github.com/metorial/metorial-go/v1/nullable"
 	"time"
 )
+
+// CustomProvidersUpdateOutputCategories represents the custom providers update output categories type.
+type CustomProvidersUpdateOutputCategories struct {
+	// Object - String representing the object’s type.
+	Object string `json:"object"`
+	// Id - Unique ID.
+	Id string `json:"id"`
+	// Name - Display name.
+	Name string `json:"name"`
+	// Description - Description of providers in this category
+	Description string `json:"description"`
+	// Slug - URL-safe name for the category.
+	Slug string `json:"slug"`
+	// CreatedAt - Creation time.
+	CreatedAt time.Time `json:"created_at"`
+	// UpdatedAt - Last update time.
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+// CustomProvidersUpdateOutputGroups represents the custom providers update output groups type.
+type CustomProvidersUpdateOutputGroups struct {
+	// Object - String representing the object’s type.
+	Object string `json:"object"`
+	// Id - Unique ID.
+	Id string `json:"id"`
+	// Name - Display name.
+	Name string `json:"name"`
+	// Description - Free-text description.
+	Description *string `json:"description,omitempty"`
+	// Slug - URL-safe name for the group.
+	Slug string `json:"slug"`
+	// CreatedAt - Creation time.
+	CreatedAt time.Time `json:"created_at"`
+	// UpdatedAt - Last update time.
+	UpdatedAt time.Time `json:"updated_at"`
+}
 
 // CustomProvidersUpdateOutputDraftContainerImage - Container image this provider deploys. Only set for `container` providers.
 type CustomProvidersUpdateOutputDraftContainerImage struct {
@@ -25,6 +62,16 @@ type CustomProvidersUpdateOutputDraftRemoteMcpServer struct {
 	Url string `json:"url"`
 	// Transport - MCP transport the remote server speaks.
 	Transport string `json:"transport"`
+	// OauthConfig - OAuth endpoints set for the remote server. `null` when they are discovered from the server.
+	OauthConfig *map[string]any `json:"oauth_config,omitempty"`
+}
+
+// CustomProvidersUpdateOutputDraftRuntime - Only set for `function` providers.
+type CustomProvidersUpdateOutputDraftRuntime struct {
+	// Identifier - Runtime the function runs on.
+	Identifier string `json:"identifier"`
+	// Version - Runtime version.
+	Version string `json:"version"`
 }
 
 // CustomProvidersUpdateOutputDraftConfigSchema - Configuration fields for the custom provider.
@@ -53,6 +100,8 @@ type CustomProvidersUpdateOutputDraft struct {
 	ContainerImage *CustomProvidersUpdateOutputDraftContainerImage `json:"container_image,omitempty"`
 	// RemoteMcpServer - Remote MCP server this provider connects to. Only set for `remote` providers.
 	RemoteMcpServer *CustomProvidersUpdateOutputDraftRemoteMcpServer `json:"remote_mcp_server,omitempty"`
+	// Runtime - Only set for `function` providers.
+	Runtime *CustomProvidersUpdateOutputDraftRuntime `json:"runtime,omitempty"`
 	// Config - Configuration for the custom provider.
 	Config CustomProvidersUpdateOutputDraftConfig `json:"config"`
 }
@@ -187,12 +236,22 @@ type CustomProvidersUpdateOutput struct {
 	Status string `json:"status"`
 	// Type - How the provider runs: `function`, `container`, or `remote`.
 	Type string `json:"type"`
+	// LatestVersionStatus - Deployment status of the newest version, which may not be the live one. `null` without versions.
+	LatestVersionStatus *string `json:"latest_version_status,omitempty"`
 	// Name - Display name.
 	Name string `json:"name"`
 	// Description - Free-text description.
 	Description *string `json:"description,omitempty"`
 	// Metadata - Custom data you attach to identify or organize this record.
 	Metadata *map[string]any `json:"metadata,omitempty"`
+	// ImageUrl - URL of the image shown for the provider.
+	ImageUrl string `json:"image_url"`
+	// Readme - README content in markdown format.
+	Readme *string `json:"readme,omitempty"`
+	// Categories - Provider categories the provider is assigned to.
+	Categories []CustomProvidersUpdateOutputCategories `json:"categories"`
+	// Groups - Provider groups the provider is in. Covers only the current instance.
+	Groups []CustomProvidersUpdateOutputGroups `json:"groups"`
 	// Draft - Draft source and configuration of the custom provider.
 	Draft CustomProvidersUpdateOutputDraft `json:"draft"`
 	// ScmRepo - Repository the provider code is deployed from. `null` when not linked.
@@ -219,16 +278,39 @@ func MapCustomProvidersUpdateOutputToJSON(v *CustomProvidersUpdateOutput) ([]byt
 	return json.Marshal(v)
 }
 
+// CustomProvidersUpdateBodyRepository represents one of several possible types.
+// This is a union type - only one set of fields will be populated.
+type CustomProvidersUpdateBodyRepository struct {
+	// RepositoryId - Linked SCM repository to deploy, by ID.
+	RepositoryId *string `json:"repository_id,omitempty"`
+	// Branch - Branch to deploy.
+	Branch *string `json:"branch,omitempty"`
+	// Path - Subdirectory of the branch to deploy.
+	Path *string `json:"path,omitempty"`
+	// Type - Deploys from a Git repository URL.
+	Type *string `json:"type,omitempty"`
+	// RepositoryUrl - URL of the Git repository to deploy.
+	RepositoryUrl *string `json:"repository_url,omitempty"`
+}
+
 // CustomProvidersUpdateBody represents the custom providers update body type.
 type CustomProvidersUpdateBody struct {
 	// Name - Display name for the custom provider.
 	Name *string `json:"name,omitempty"`
-	// Description - Free-text description.
-	Description *string `json:"description,omitempty"`
-	// Metadata - Custom data to identify or organize the custom provider.
-	Metadata *map[string]any `json:"metadata,omitempty"`
+	// Description - Free-text description. `null` clears it.
+	Description *nullable.Nullable[string] `json:"description,omitempty"`
+	// Metadata - Custom data to identify or organize the custom provider. Replaces existing metadata. `null` clears it.
+	Metadata *nullable.Nullable[map[string]any] `json:"metadata,omitempty"`
 	// Readme - README content in markdown format
 	Readme *string `json:"readme,omitempty"`
+	// ImageFileId - File to use as the image, uploaded with the `provider_image` purpose. `null` restores the default image.
+	ImageFileId *nullable.Nullable[string] `json:"image_file_id,omitempty"`
+	// CategoryIds - Provider categories to assign. Replaces the existing categories.
+	CategoryIds *[]string `json:"category_ids,omitempty"`
+	// GroupIds - Provider groups to put the provider in. Replaces its existing groups in this instance.
+	GroupIds *[]string `json:"group_ids,omitempty"`
+	// Repository - Repository to deploy the code from. `null` disconnects the repository and keeps its current code. Only for `function` providers.
+	Repository *nullable.Nullable[CustomProvidersUpdateBodyRepository] `json:"repository,omitempty"`
 }
 
 // MapCustomProvidersUpdateBodyFromJSON deserializes JSON data into a CustomProvidersUpdateBody.

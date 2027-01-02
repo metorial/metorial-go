@@ -51,6 +51,26 @@ type SessionsConnectionsEndpointListParams struct {
 	SessionProviderId *any `json:"session_provider_id,omitempty"`
 	// ParticipantId - Filter by participant ID(s)
 	ParticipantId *any `json:"participant_id,omitempty"`
+	// ConnectorId - Only return connections that used a provider through one of these connectors. With `provider_id`, it must be one of those providers.
+	ConnectorId *any `json:"connector_id,omitempty"`
+	// ProviderId - Filter by provider ID(s)
+	ProviderId *any `json:"provider_id,omitempty"`
+	// ProviderDeploymentId - Filter by provider deployment ID(s)
+	ProviderDeploymentId *any `json:"provider_deployment_id,omitempty"`
+	// ProviderConfigId - Filter by provider config ID(s)
+	ProviderConfigId *any `json:"provider_config_id,omitempty"`
+	// ProviderAuthConfigId - Filter by provider auth config ID(s)
+	ProviderAuthConfigId *any `json:"provider_auth_config_id,omitempty"`
+	// ToolId - Filter by tool ID(s) or key(s)
+	ToolId *any `json:"tool_id,omitempty"`
+	// ConsumerGroupId - Filter by the consumer group of the connected profile
+	ConsumerGroupId *any `json:"consumer_group_id,omitempty"`
+	// Outcome - Only return connections where at least one of these applies. `blocked` and `flagged` refer to calls that a connector flow stopped or reported findings on.
+	Outcome *any `json:"outcome,omitempty"`
+	// ToolMode - Filter by how the client used tools
+	ToolMode *any `json:"tool_mode,omitempty"`
+	// Search - Search by connection or session ID, or by the name of a related agent, consumer, provider, deployment, config or auth config
+	Search *string `json:"search,omitempty"`
 	// CreatedAt - Only return results whose session connection creation time is in this range. Set `gt`, `lt`, or both.
 	CreatedAt *map[string]any `json:"created_at,omitempty"`
 	// UpdatedAt - Only return results whose session connection last update time is in this range. Set `gt`, `lt`, or both.

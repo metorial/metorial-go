@@ -19,6 +19,8 @@ type InstanceGetOutputProject struct {
 	Name string `json:"name"`
 	// AssistantEnabled - Whether Metorial Assistant is available in this project, including compliance restrictions.
 	AssistantEnabled bool `json:"assistant_enabled"`
+	// AllowAuthConfigImport - Whether accounts can be created and rotated by sending their tokens. An admin turns it on or off in the project’s Auth Configuration settings.
+	AllowAuthConfigImport bool `json:"allow_auth_config_import"`
 	// OrganizationId - The organization's unique identifier
 	OrganizationId string `json:"organization_id"`
 	// CreatedAt - The project's creation date

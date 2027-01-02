@@ -17,6 +17,8 @@ func NewAiGatewayConfigEndpoint(client *endpoint.Client) *AiGatewayConfigEndpoin
 
 // AiGatewayConfigEndpointUpdateBody contains the request body for Update.
 type AiGatewayConfigEndpointUpdateBody struct {
+	// ExpectedUpdatedAt - Pass the configuration’s `updated_at` to reject the update with a 409 conflict if it has changed. Omit to skip this check.
+	ExpectedUpdatedAt *string `json:"expected_updated_at,omitempty"`
 	// LogRetentionDays - How many days inference logs are kept, from 1 to 400. Usage timelines reach back no further. Applies to requests made after the change.
 	LogRetentionDays *float64 `json:"log_retention_days,omitempty"`
 	// Settings - The settings to change. Fields you omit keep their current value.

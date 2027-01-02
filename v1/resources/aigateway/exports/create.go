@@ -11,6 +11,22 @@ type AiGatewayExportsCreateOutputFilter struct {
 	TokenId []string `json:"token_id"`
 	// ConsumerId - Only requests made with tokens of these consumers
 	ConsumerId []string `json:"consumer_id"`
+	// CaseCode - Only requests with these case codes. `null` when the export uses case codes and you cannot read inference logs.
+	CaseCode *[]string `json:"case_code,omitempty"`
+	// ConsumerGroupId - Only requests whose cost was assigned to these consumer groups.
+	ConsumerGroupId []string `json:"consumer_group_id"`
+	// CostCenter - Only requests whose consumer group had one of these cost centers.
+	CostCenter []string `json:"cost_center"`
+	// SessionId - Only requests from one of these sessions.
+	SessionId []string `json:"session_id"`
+	// ConversationId - Only requests from one of these conversations.
+	ConversationId []string `json:"conversation_id"`
+	// RequestClass - Only requests with one of these recorded purposes.
+	RequestClass []string `json:"request_class"`
+	// UnattributedBackground - `true` includes only `auxiliary`, `connection_check` and `title_generation` requests with neither a session ID nor a conversation ID. `false` excludes them. `null` applies no restriction.
+	UnattributedBackground *bool `json:"unattributed_background,omitempty"`
+	// Flagged - `true` includes only requests whose answer was flagged. `false` excludes them. `null` applies no restriction.
+	Flagged *bool `json:"flagged,omitempty"`
 	// Model - Only requests served by these models, by slug
 	Model []string `json:"model"`
 	// VirtualModelId - Only requests routed by these virtual models
@@ -117,7 +133,7 @@ type AiGatewayExportsCreateOutputFileCreatedBy struct {
 	ConsumerProfile *map[string]any `json:"consumer_profile,omitempty"`
 }
 
-// AiGatewayExportsCreateOutputFile - File the export is written to. Create a file link for it to download the export once it is `completed`. The file expires with the export. `null` if the file was deleted.
+// AiGatewayExportsCreateOutputFile - File the export is written to. Once the export is `completed`, create an export download link to download it. The file expires with the export. `null` if the file was deleted.
 type AiGatewayExportsCreateOutputFile struct {
 	// Object - String representing the object’s type.
 	Object string `json:"object"`
@@ -169,7 +185,7 @@ type AiGatewayExportsCreateOutput struct {
 	To time.Time `json:"to"`
 	// Filter - The filters the export applies. An empty list does not filter.
 	Filter AiGatewayExportsCreateOutputFilter `json:"filter"`
-	// GroupBy - What usage is grouped by. Null for log exports and ungrouped usage.
+	// GroupBy - What usage is grouped by. `cost_allocation` has one row per case code, consumer group and cost center. Null for log exports and ungrouped usage.
 	GroupBy *string `json:"group_by,omitempty"`
 	// Interval - The width of each time bucket of a usage export. Null for log exports and for usage totals over the whole range.
 	Interval *string `json:"interval,omitempty"`
@@ -179,11 +195,11 @@ type AiGatewayExportsCreateOutput struct {
 	Rows float64 `json:"rows"`
 	// Bytes - Bytes written to the file so far.
 	Bytes float64 `json:"bytes"`
-	// Truncated - `true` when the export stopped at 10 million rows or 5 GB. The last line of the file then says so.
+	// Truncated - `true` when the export stopped at 10 million rows or 5 GB, and the last line of the file says so. Also `true` when a grouped usage export has more groups than fit and sums the rest as `other`: 10,000 for case codes, consumer groups and cost centers, and 100 otherwise.
 	Truncated bool `json:"truncated"`
 	// Error - Why the export failed. `null` unless `failed`.
 	Error *string `json:"error,omitempty"`
-	// File - File the export is written to. Create a file link for it to download the export once it is `completed`. The file expires with the export. `null` if the file was deleted.
+	// File - File the export is written to. Once the export is `completed`, create an export download link to download it. The file expires with the export. `null` if the file was deleted.
 	File *AiGatewayExportsCreateOutputFile `json:"file,omitempty"`
 	// CreatedBy - Who created the export
 	CreatedBy AiGatewayExportsCreateOutputCreatedBy `json:"created_by"`
@@ -223,6 +239,20 @@ type AiGatewayExportsCreateBody struct {
 	TokenId *any `json:"token_id,omitempty"`
 	// ConsumerId - Only requests made with tokens of these consumers. Repeat the parameter to match any of several values.
 	ConsumerId *any `json:"consumer_id,omitempty"`
+	// CaseCode - Only requests with these case codes. `none` matches requests without a code and `invalid` matches requests with a malformed one. Requires the `instance.ai_gateway.inference_log:read` scope. Repeat the parameter to match any of several values.
+	CaseCode *any `json:"case_code,omitempty"`
+	// ConsumerGroupId - Only requests whose cost was assigned to these consumer groups when they were made. `none` matches requests without a group. Repeat the parameter to match any of several values.
+	ConsumerGroupId *any `json:"consumer_group_id,omitempty"`
+	// CostCenter - Only requests whose consumer group had one of these cost centers when they were made. `none` matches requests without a cost center. Repeat the parameter to match any of several values.
+	CostCenter *any `json:"cost_center,omitempty"`
+	// SessionId - Only requests from one of these sessions. Use up to 50 `session_id` values from inference logs.
+	SessionId *any `json:"session_id,omitempty"`
+	// ConversationId - Only requests from one of these conversations. Use up to 50 `conversation_id` values from inference logs.
+	ConversationId *any `json:"conversation_id,omitempty"`
+	// RequestClass - Only requests with one of these recorded purposes. Excludes unclassified requests. Repeat the parameter to match any of several values.
+	RequestClass *any `json:"request_class,omitempty"`
+	// UnattributedBackground - Use `true` for `auxiliary`, `connection_check` and `title_generation` requests with neither a session ID nor a conversation ID. Use `false` to exclude them.
+	UnattributedBackground *bool `json:"unattributed_background,omitempty"`
 	// Model - Only requests served by these models, by slug. Repeat the parameter to match any of several values.
 	Model *any `json:"model,omitempty"`
 	// VirtualModelId - Only requests routed by these virtual models. Repeat the parameter to match any of several values.
@@ -239,11 +269,13 @@ type AiGatewayExportsCreateBody struct {
 	Source *any `json:"source,omitempty"`
 	// CacheHit - true for only requests served from the response cache, false for only requests that were not
 	CacheHit *bool `json:"cache_hit,omitempty"`
+	// Flagged - `true` for only requests whose answer was flagged, `false` for only requests without a flag. Requires the `instance.ai_gateway.inference_log:read` scope
+	Flagged *bool `json:"flagged,omitempty"`
 	// GuardrailCheck - Only requests where this guardrail check matched, e.g. `pii`
 	GuardrailCheck *string `json:"guardrail_check,omitempty"`
 	// GuardrailAction - Only requests where a guardrail matched and took this action
 	GuardrailAction *string `json:"guardrail_action,omitempty"`
-	// GroupBy - Usage exports only. One row per value of this dimension; status and error_code cannot be combined with interval.
+	// GroupBy - Usage exports only. One row per value of this dimension; status and error_code cannot be combined with interval. case_code and cost_allocation require the `instance.ai_gateway.inference_log:read` scope. cost_allocation has one row per case code, consumer group and cost center. Reports on case codes, consumer groups or cost centers return up to 10,000 rows, others up to 100. The rest is summed in one last row.
 	GroupBy *string `json:"group_by,omitempty"`
 	// Interval - Usage exports only. One row per time bucket of this width, aligned to UTC. Omit for totals over the whole range.
 	Interval *string `json:"interval,omitempty"`

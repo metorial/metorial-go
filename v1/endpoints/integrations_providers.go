@@ -56,11 +56,11 @@ type IntegrationsProvidersEndpointListParams struct {
 type IntegrationsProvidersEndpointCreateBody struct {
 	// IntegrationId - Integration the provider belongs to.
 	IntegrationId string `json:"integration_id"`
-	// ProviderId - Provider to add to the integration.
+	// ProviderId - ID or slug of the provider to add to the integration.
 	ProviderId string `json:"provider_id"`
 	// ProviderDeploymentId - Deployment the provider runs with.
 	ProviderDeploymentId string `json:"provider_deployment_id"`
-	// ProviderAuthMethodId - Auth method the provider runs with. Omitted leaves it unset.
+	// ProviderAuthMethodId - ID or key of the auth method the provider runs with. Omitted picks one that fits.
 	ProviderAuthMethodId *string `json:"provider_auth_method_id,omitempty"`
 	// ProviderAuthCredentialsId - Credentials the provider runs with. Omitted leaves them unset.
 	ProviderAuthCredentialsId *string `json:"provider_auth_credentials_id,omitempty"`
@@ -82,7 +82,7 @@ type IntegrationsProvidersEndpointCreateBody struct {
 type IntegrationsProvidersEndpointUpdateBody struct {
 	// ProviderDeploymentId - Deployment the provider runs with. Omitted keeps the current one.
 	ProviderDeploymentId *string `json:"provider_deployment_id,omitempty"`
-	// ProviderAuthMethodId - Auth method the provider runs with. `null` clears it. Omitted keeps the current one.
+	// ProviderAuthMethodId - ID or key of the auth method the provider runs with. `null` picks one that fits. Omitted keeps the current one.
 	ProviderAuthMethodId *nullable.Nullable[string] `json:"provider_auth_method_id,omitempty"`
 	// ProviderAuthCredentialsId - Credentials the provider runs with. `null` clears them. Omitted keeps the current ones.
 	ProviderAuthCredentialsId *nullable.Nullable[string] `json:"provider_auth_credentials_id,omitempty"`

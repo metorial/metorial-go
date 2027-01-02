@@ -19,9 +19,9 @@ type AiGatewayVirtualModelsCreateOutputCurrentVersionDefinitionDecisionContext s
 
 // AiGatewayVirtualModelsCreateOutputCurrentVersionDefinitionDecision - The decision model that answers the signals. Null when the virtual model has no signals.
 type AiGatewayVirtualModelsCreateOutputCurrentVersionDefinitionDecision struct {
-	// Model - The decision model that answers the signals
+	// Model - The decision model that answers the signals. self-hosted runs the model of your own self-hosted-decisions connection.
 	Model string `json:"model"`
-	// ConnectionId - The ID of your own provider connection the decision model runs on. Null uses Metorial's, billed per call.
+	// ConnectionId - The ID of your own provider connection the decision model runs on. Null uses the instance's default connection for the model, or else Metorial's, billed per call. self-hosted never runs on Metorial's.
 	ConnectionId *string `json:"connection_id,omitempty"`
 	// TimeoutMs - How long to wait for the decision model, in milliseconds. Null uses 400.
 	TimeoutMs *float64 `json:"timeout_ms,omitempty"`
@@ -37,6 +37,16 @@ type AiGatewayVirtualModelsCreateOutputCurrentVersionDefinitionRulesModels struc
 	Model string `json:"model"`
 	// Weight - The relative share of requests this model receives among the listed models. Null counts as 1.
 	Weight *float64 `json:"weight,omitempty"`
+}
+
+// AiGatewayVirtualModelsCreateOutputCurrentVersionDefinitionRulesOptimization represents the ai gateway virtual models create output current version definition rules optimization type.
+type AiGatewayVirtualModelsCreateOutputCurrentVersionDefinitionRulesOptimization struct {
+	// Priority - How the gateway ranks eligible models. Defaults to weighted.
+	Priority *string `json:"priority,omitempty"`
+	// MaxEstimatedCostUsd - Maximum estimated cost in USD per attempt.
+	MaxEstimatedCostUsd *float64 `json:"max_estimated_cost_usd,omitempty"`
+	// MinQuality - Minimum approved comparison score, from 0 to 100.
+	MinQuality *float64 `json:"min_quality,omitempty"`
 }
 
 // AiGatewayVirtualModelsCreateOutputCurrentVersionDefinitionRulesOverrides - Request parameters replaced when these models are used
@@ -58,7 +68,8 @@ type AiGatewayVirtualModelsCreateOutputCurrentVersionDefinitionRules struct {
 	// When - A CEL expression that selects the rule when it evaluates to true. It can read request, metadata, token, signals and now.
 	When string `json:"when"`
 	// Models - The models to use, picked by weight. Models that cannot handle a request (images, tools, context size) are skipped and the rest serve as fallbacks.
-	Models []AiGatewayVirtualModelsCreateOutputCurrentVersionDefinitionRulesModels `json:"models"`
+	Models       []AiGatewayVirtualModelsCreateOutputCurrentVersionDefinitionRulesModels      `json:"models"`
+	Optimization *AiGatewayVirtualModelsCreateOutputCurrentVersionDefinitionRulesOptimization `json:"optimization,omitempty"`
 	// Overrides - Request parameters replaced when these models are used
 	Overrides *AiGatewayVirtualModelsCreateOutputCurrentVersionDefinitionRulesOverrides `json:"overrides,omitempty"`
 }
@@ -69,6 +80,16 @@ type AiGatewayVirtualModelsCreateOutputCurrentVersionDefinitionDefaultModels str
 	Model string `json:"model"`
 	// Weight - The relative share of requests this model receives among the listed models. Null counts as 1.
 	Weight *float64 `json:"weight,omitempty"`
+}
+
+// AiGatewayVirtualModelsCreateOutputCurrentVersionDefinitionDefaultOptimization represents the ai gateway virtual models create output current version definition default optimization type.
+type AiGatewayVirtualModelsCreateOutputCurrentVersionDefinitionDefaultOptimization struct {
+	// Priority - How the gateway ranks eligible models. Defaults to weighted.
+	Priority *string `json:"priority,omitempty"`
+	// MaxEstimatedCostUsd - Maximum estimated cost in USD per attempt.
+	MaxEstimatedCostUsd *float64 `json:"max_estimated_cost_usd,omitempty"`
+	// MinQuality - Minimum approved comparison score, from 0 to 100.
+	MinQuality *float64 `json:"min_quality,omitempty"`
 }
 
 // AiGatewayVirtualModelsCreateOutputCurrentVersionDefinitionDefaultOverrides - Request parameters replaced when these models are used
@@ -84,7 +105,8 @@ type AiGatewayVirtualModelsCreateOutputCurrentVersionDefinitionDefaultOverrides 
 // AiGatewayVirtualModelsCreateOutputCurrentVersionDefinitionDefault - The models used when no rule matches
 type AiGatewayVirtualModelsCreateOutputCurrentVersionDefinitionDefault struct {
 	// Models - The models to use, picked by weight. Models that cannot handle a request (images, tools, context size) are skipped and the rest serve as fallbacks.
-	Models []AiGatewayVirtualModelsCreateOutputCurrentVersionDefinitionDefaultModels `json:"models"`
+	Models       []AiGatewayVirtualModelsCreateOutputCurrentVersionDefinitionDefaultModels      `json:"models"`
+	Optimization *AiGatewayVirtualModelsCreateOutputCurrentVersionDefinitionDefaultOptimization `json:"optimization,omitempty"`
 	// Overrides - Request parameters replaced when these models are used
 	Overrides *AiGatewayVirtualModelsCreateOutputCurrentVersionDefinitionDefaultOverrides `json:"overrides,omitempty"`
 }
@@ -99,6 +121,8 @@ type AiGatewayVirtualModelsCreateOutputCurrentVersionDefinitionStickiness struct
 
 // AiGatewayVirtualModelsCreateOutputCurrentVersionDefinition - How the virtual model picks a model for each request
 type AiGatewayVirtualModelsCreateOutputCurrentVersionDefinition struct {
+	// MaxEstimatedRequestCostUsd - Maximum estimated cost in USD across classification, model attempts, safeguard reviews and the gateway fee. `null` means no request limit.
+	MaxEstimatedRequestCostUsd *float64 `json:"max_estimated_request_cost_usd,omitempty"`
 	// Decision - The decision model that answers the signals. Null when the virtual model has no signals.
 	Decision *AiGatewayVirtualModelsCreateOutputCurrentVersionDefinitionDecision `json:"decision,omitempty"`
 	// Signals - Questions a decision model answers about each request, keyed by name. Rules read the answers as signals.<name>. Null when there are none.
@@ -123,13 +147,19 @@ type AiGatewayVirtualModelsCreateOutputCurrentVersion struct {
 	Definition AiGatewayVirtualModelsCreateOutputCurrentVersionDefinition `json:"definition"`
 	// TargetModels - The catalog slugs of every model the definition can route to
 	TargetModels []string `json:"target_models"`
+	// ComparisonIds - Comparisons the version went live with. Empty when it needed none or was published without one.
+	ComparisonIds []string `json:"comparison_ids"`
+	// ComparisonMissing - Whether a model in the version still lacks a passing comparison, because it went live without one while the instance required them. Restoring such a version needs one.
+	ComparisonMissing bool `json:"comparison_missing"`
+	// BypassReason - Why the version was published without a comparison it needed. `null` when it was not.
+	BypassReason *string `json:"bypass_reason,omitempty"`
 	// CreatedAt - When the version was created
 	CreatedAt time.Time `json:"created_at"`
 }
 
 // AiGatewayVirtualModelsCreateOutputWarnings represents the ai gateway virtual models create output warnings type.
 type AiGatewayVirtualModelsCreateOutputWarnings struct {
-	// Code - slug_shadows_model: the slug also names a catalog model, which requests for it can no longer reach. model_unavailable: a suggested model was used that the instance cannot route to yet, e.g. because no provider connection serves it.
+	// Code - slug_shadows_model: the slug also names a catalog model, which requests for it can no longer reach. model_unavailable: a suggested model was used that the instance cannot route to yet, e.g. because no provider connection serves it. case_code_unavailable: a rule reads `case_code`, which rules can’t see.
 	Code string `json:"code"`
 	// Message - A human-readable description of the warning
 	Message string `json:"message"`
@@ -190,9 +220,9 @@ type AiGatewayVirtualModelsCreateBodyDefinitionDecisionContext struct {
 
 // AiGatewayVirtualModelsCreateBodyDefinitionDecision - The decision model that answers the signals. Required with signals.
 type AiGatewayVirtualModelsCreateBodyDefinitionDecision struct {
-	// Model - The decision model that answers the signals
+	// Model - The decision model that answers the signals. self-hosted runs the model of your own self-hosted-decisions connection.
 	Model string `json:"model"`
-	// ConnectionId - The ID of your own provider connection to run the decision model on. Omit to use Metorial's, billed per call.
+	// ConnectionId - The ID of your own provider connection to run the decision model on. Omit to use the instance's default connection for the model, or else Metorial's, billed per call. self-hosted never runs on Metorial's.
 	ConnectionId *string `json:"connection_id,omitempty"`
 	// TimeoutMs - How long to wait for the decision model, in milliseconds. Defaults to 400.
 	TimeoutMs *float64 `json:"timeout_ms,omitempty"`
@@ -208,6 +238,16 @@ type AiGatewayVirtualModelsCreateBodyDefinitionRulesModels struct {
 	Model string `json:"model"`
 	// Weight - The relative share of requests this model receives among the listed models. Defaults to 1.
 	Weight *float64 `json:"weight,omitempty"`
+}
+
+// AiGatewayVirtualModelsCreateBodyDefinitionRulesOptimization - How to rank models and limit the cost or quality of each attempt. Active optimization disables stickiness and response caching for this virtual model.
+type AiGatewayVirtualModelsCreateBodyDefinitionRulesOptimization struct {
+	// Priority - How to select among eligible models. Defaults to weighted. Lowest cost and highest quality use weights to break ties.
+	Priority *string `json:"priority,omitempty"`
+	// MaxEstimatedCostUsd - Maximum estimated cost in USD per attempt, based on uncached input and the output token limit. Models without an estimate are skipped.
+	MaxEstimatedCostUsd *float64 `json:"max_estimated_cost_usd,omitempty"`
+	// MinQuality - Minimum quality score from an approved comparison, from 0 to 100. Models without a current score are skipped.
+	MinQuality *float64 `json:"min_quality,omitempty"`
 }
 
 // AiGatewayVirtualModelsCreateBodyDefinitionRulesOverrides - Request parameters to replace when these models are used. Omitted ones keep the request's values.
@@ -226,10 +266,12 @@ type AiGatewayVirtualModelsCreateBodyDefinitionRules struct {
 	Id string `json:"id"`
 	// Description - What the rule is for
 	Description *string `json:"description,omitempty"`
-	// When - A CEL expression that selects the rule when it evaluates to true. It can read request (e.g. request.input_tokens, request.has_images, request.tool_count, request.last_user_text), metadata (the x-metorial-metadata header), token (id, consumer_ref, which is the ID of the consumer the token was created for, and metadata), signals and now.
+	// When - A CEL expression that selects the rule when it evaluates to true. It can read request (e.g. request.input_tokens, request.has_images, request.tool_count, request.last_user_text), metadata (the x-metorial-metadata header, except case_code), token (id, consumer_ref, which is the ID of the consumer the token was created for, and metadata except case_code), signals and now.
 	When string `json:"when"`
-	// Models - The models to use, picked by weight. Models that cannot handle a request (images, tools, context size) are skipped and the rest serve as fallbacks.
+	// Models - The models to use, picked by weight unless a routing priority is set. Models that cannot handle a request (images, tools, context size) are skipped and the rest serve as fallbacks.
 	Models []AiGatewayVirtualModelsCreateBodyDefinitionRulesModels `json:"models"`
+	// Optimization - How to rank models and limit the cost or quality of each attempt. Active optimization disables stickiness and response caching for this virtual model.
+	Optimization *AiGatewayVirtualModelsCreateBodyDefinitionRulesOptimization `json:"optimization,omitempty"`
 	// Overrides - Request parameters to replace when these models are used. Omitted ones keep the request's values.
 	Overrides *AiGatewayVirtualModelsCreateBodyDefinitionRulesOverrides `json:"overrides,omitempty"`
 }
@@ -240,6 +282,16 @@ type AiGatewayVirtualModelsCreateBodyDefinitionDefaultModels struct {
 	Model string `json:"model"`
 	// Weight - The relative share of requests this model receives among the listed models. Defaults to 1.
 	Weight *float64 `json:"weight,omitempty"`
+}
+
+// AiGatewayVirtualModelsCreateBodyDefinitionDefaultOptimization - How to rank models and limit the cost or quality of each attempt. Active optimization disables stickiness and response caching for this virtual model.
+type AiGatewayVirtualModelsCreateBodyDefinitionDefaultOptimization struct {
+	// Priority - How to select among eligible models. Defaults to weighted. Lowest cost and highest quality use weights to break ties.
+	Priority *string `json:"priority,omitempty"`
+	// MaxEstimatedCostUsd - Maximum estimated cost in USD per attempt, based on uncached input and the output token limit. Models without an estimate are skipped.
+	MaxEstimatedCostUsd *float64 `json:"max_estimated_cost_usd,omitempty"`
+	// MinQuality - Minimum quality score from an approved comparison, from 0 to 100. Models without a current score are skipped.
+	MinQuality *float64 `json:"min_quality,omitempty"`
 }
 
 // AiGatewayVirtualModelsCreateBodyDefinitionDefaultOverrides - Request parameters to replace when these models are used. Omitted ones keep the request's values.
@@ -254,15 +306,17 @@ type AiGatewayVirtualModelsCreateBodyDefinitionDefaultOverrides struct {
 
 // AiGatewayVirtualModelsCreateBodyDefinitionDefault - The models to use when no rule matches
 type AiGatewayVirtualModelsCreateBodyDefinitionDefault struct {
-	// Models - The models to use, picked by weight. Models that cannot handle a request (images, tools, context size) are skipped and the rest serve as fallbacks.
+	// Models - The models to use, picked by weight unless a routing priority is set. Models that cannot handle a request (images, tools, context size) are skipped and the rest serve as fallbacks.
 	Models []AiGatewayVirtualModelsCreateBodyDefinitionDefaultModels `json:"models"`
+	// Optimization - How to rank models and limit the cost or quality of each attempt. Active optimization disables stickiness and response caching for this virtual model.
+	Optimization *AiGatewayVirtualModelsCreateBodyDefinitionDefaultOptimization `json:"optimization,omitempty"`
 	// Overrides - Request parameters to replace when these models are used. Omitted ones keep the request's values.
 	Overrides *AiGatewayVirtualModelsCreateBodyDefinitionDefaultOverrides `json:"overrides,omitempty"`
 }
 
 // AiGatewayVirtualModelsCreateBodyDefinitionStickiness - Keeps every request of a conversation on the model its first request was routed to, which preserves prompt caches
 type AiGatewayVirtualModelsCreateBodyDefinitionStickiness struct {
-	// MetadataKey - The request metadata entry that identifies a conversation, e.g. a session id
+	// MetadataKey - The request metadata entry that identifies a conversation, e.g. a session id. Case codes (case_code) are not allowed
 	MetadataKey string `json:"metadata_key"`
 	// TtlSeconds - How long a conversation stays on its model, in seconds. Defaults to 3600.
 	TtlSeconds *float64 `json:"ttl_seconds,omitempty"`
@@ -270,6 +324,8 @@ type AiGatewayVirtualModelsCreateBodyDefinitionStickiness struct {
 
 // AiGatewayVirtualModelsCreateBodyDefinition - How the virtual model routes requests. Defaults to sending every request to one recommended model the instance can use.
 type AiGatewayVirtualModelsCreateBodyDefinition struct {
+	// MaxEstimatedRequestCostUsd - Maximum estimated cost in USD across classification, model attempts, safeguard reviews and the gateway fee. Calls without an estimate are blocked. Omit for no request limit.
+	MaxEstimatedRequestCostUsd *float64 `json:"max_estimated_request_cost_usd,omitempty"`
 	// Decision - The decision model that answers the signals. Required with signals.
 	Decision *AiGatewayVirtualModelsCreateBodyDefinitionDecision `json:"decision,omitempty"`
 	// Signals - Questions a decision model answers about each request, keyed by a name of lowercase letters, digits and underscores. Rules read the answers as signals.<name>. The decision model is only called once a rule that reads signals is reached.
@@ -286,12 +342,14 @@ type AiGatewayVirtualModelsCreateBodyDefinition struct {
 type AiGatewayVirtualModelsCreateBody struct {
 	// Slug - The model name to send in requests to use the virtual model. Defaults to one derived from the name, with a number added when it is taken.
 	Slug *string `json:"slug,omitempty"`
-	// Name - The virtual model's name
+	// Name - Display name, from 1 to 200 characters.
 	Name string `json:"name"`
-	// Description - What the virtual model is for
+	// Description - Free-text description.
 	Description *string `json:"description,omitempty"`
 	// Definition - How the virtual model routes requests. Defaults to sending every request to one recommended model the instance can use.
 	Definition *AiGatewayVirtualModelsCreateBodyDefinition `json:"definition,omitempty"`
+	// BypassReason - Why to go live without a comparison the instance requires, up to 500 characters, not blank. Requires permission to manage the AI gateway. Saved with the version only when a comparison was missing.
+	BypassReason *string `json:"bypass_reason,omitempty"`
 }
 
 // MapAiGatewayVirtualModelsCreateBodyFromJSON deserializes JSON data into a AiGatewayVirtualModelsCreateBody.

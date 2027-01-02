@@ -346,7 +346,7 @@ type SkillsUpdateOutputIntegrationsConfiguration struct {
 	CanAttachCustomProviderConfig bool `json:"can_attach_custom_provider_config"`
 	// CanOverrideToolFilters - Lets integration instances ignore the integration tool filters.
 	CanOverrideToolFilters bool `json:"can_override_tool_filters"`
-	// EnableCallbackTools - Makes callback event tools available for this integration.
+	// EnableCallbackTools - Reserved for callback event tools, which are currently unavailable. Has no effect.
 	EnableCallbackTools bool `json:"enable_callback_tools"`
 	// UseIntegrationNameInToolNames - Names session providers after the integration instead of the provider. `null` uses the default.
 	UseIntegrationNameInToolNames *bool `json:"use_integration_name_in_tool_names,omitempty"`
@@ -468,8 +468,8 @@ type SkillsUpdateBody struct {
 	Description *nullable.Nullable[string] `json:"description,omitempty"`
 	// ClientName - Client-facing skill name. Lowercase letters, numbers, and hyphens.
 	ClientName *string `json:"client_name,omitempty"`
-	// ClientDescription - Client-facing description.
-	ClientDescription *string `json:"client_description,omitempty"`
+	// ClientDescription - Client-facing description. `null` clears it.
+	ClientDescription *nullable.Nullable[string] `json:"client_description,omitempty"`
 	// License - License terms for the skill. `null` clears it.
 	License *nullable.Nullable[string] `json:"license,omitempty"`
 	// Compatibility - Compatibility notes for the skill. `null` clears it.

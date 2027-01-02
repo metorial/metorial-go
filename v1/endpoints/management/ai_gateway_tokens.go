@@ -34,7 +34,7 @@ type AiGatewayTokensEndpointListParams struct {
 	ConsumerId *any `json:"consumer_id,omitempty"`
 	// HasConsumer - Pass `true` for only tokens created for a consumer, or `false` for only tokens without one.
 	HasConsumer *bool `json:"has_consumer,omitempty"`
-	// Status - Only tokens in one of these states. `active` tokens accept requests, `expired` tokens passed their `expires_at`, and `revoked` tokens were revoked, whether or not they had also expired.
+	// Status - Only tokens in one of these states. `active` tokens accept requests, `suspended` tokens belong to a consumer who lost access, `expired` tokens passed their `expires_at`, and `revoked` tokens were revoked, whether or not they had also expired.
 	Status *any `json:"status,omitempty"`
 	// Search - Only tokens whose name, prefix or consumer name contains this text, ignoring case, or whose ID or consumer's ID equals it.
 	Search *string `json:"search,omitempty"`
@@ -44,11 +44,11 @@ type AiGatewayTokensEndpointListParams struct {
 type AiGatewayTokensEndpointCreateBody struct {
 	// Name - A name for the token
 	Name string `json:"name"`
-	// ConsumerId - The consumer the token is for. Requests made with it can be filtered by this consumer in inference logs and usage, and virtual model rules can route on it. Cannot be changed afterwards.
+	// ConsumerId - The token permanently inherits this consumer’s rules and group memberships. Requires gateway management permission if any server lookup is restricted by a ruleset.
 	ConsumerId *string `json:"consumer_id,omitempty"`
-	// RulesetIds - Shared rulesets to assign to the token, closest to the token first. Manage them afterwards with the ruleset assignment endpoints.
+	// RulesetIds - Shared rulesets to assign to the token, closest to the token first. Granting access to a server lookup requires gateway management permission.
 	RulesetIds *[]string `json:"ruleset_ids,omitempty"`
-	// Metadata - User-defined metadata that virtual model rules can read. Replaces existing metadata when updated.
+	// Metadata - Replaces metadata. Rules cannot read `case_code`. Without inference log access, updates preserve the code and you cannot set one on creation if the gateway requires token codes.
 	Metadata *map[string]string `json:"metadata,omitempty"`
 	// ExpiresAt - When the token stops working. Omit for no expiry.
 	ExpiresAt *string `json:"expires_at,omitempty"`
@@ -58,13 +58,13 @@ type AiGatewayTokensEndpointCreateBody struct {
 type AiGatewayTokensEndpointUpdateBody struct {
 	// Name - A name for the token
 	Name *string `json:"name,omitempty"`
-	// Metadata - User-defined metadata that virtual model rules can read. Replaces existing metadata when updated.
+	// Metadata - Replaces metadata. Rules cannot read `case_code`. Without inference log access, updates preserve the code and you cannot set one on creation if the gateway requires token codes.
 	Metadata *map[string]string `json:"metadata,omitempty"`
 	// ExpiresAt - When the token stops working. Pass null to never expire.
 	ExpiresAt *nullable.Nullable[string] `json:"expires_at,omitempty"`
 }
 
-// List returns a paginated list of tokens. Expired and revoked tokens are included unless you filter by `status`.
+// List returns a paginated list of tokens. Suspended, expired and revoked tokens are included unless you filter by `status`.
 func (e *AiGatewayTokensEndpoint) List(instanceId string, params *AiGatewayTokensEndpointListParams) (*tokens.AiGatewayTokensListOutput, error) {
 	var query map[string]any
 	if params != nil {
@@ -114,6 +114,18 @@ func (e *AiGatewayTokensEndpoint) Update(instanceId string, tokenId string, body
 	}
 	var result tokens.AiGatewayTokensUpdateOutput
 	if err := e.client.Patch(req, &result); err != nil {
+		return nil, err
+	}
+	return &result, nil
+}
+
+// Restore makes a token work again that is suspended with the reason `restore_required`. Check first that its consumer is still the person it was made for.
+func (e *AiGatewayTokensEndpoint) Restore(instanceId string, tokenId string) (*tokens.AiGatewayTokensRestoreOutput, error) {
+	req := &endpoint.Request{
+		Path: []string{"instances", instanceId, "ai-gateway", "tokens", tokenId, "restore"},
+	}
+	var result tokens.AiGatewayTokensRestoreOutput
+	if err := e.client.Post(req, &result); err != nil {
 		return nil, err
 	}
 	return &result, nil

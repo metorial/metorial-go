@@ -5,7 +5,7 @@ import (
 	"github.com/metorial/metorial-go/v1/resources/providerdeployments/authconfigs/exports"
 )
 
-// ProviderDeploymentsAuthConfigsExportsEndpoint provides access to a provider auth export is a copy of authentication credentials taken out of Metorial for use in another system.
+// ProviderDeploymentsAuthConfigsExportsEndpoint provides access to a provider auth export records a past export of authentication credentials.
 type ProviderDeploymentsAuthConfigsExportsEndpoint struct {
 	client *endpoint.Client
 }
@@ -41,16 +41,6 @@ type ProviderDeploymentsAuthConfigsExportsEndpointListParams struct {
 	UpdatedAt *map[string]any `json:"updated_at,omitempty"`
 }
 
-// ProviderDeploymentsAuthConfigsExportsEndpointCreateBody contains the request body for Create.
-type ProviderDeploymentsAuthConfigsExportsEndpointCreateBody struct {
-	// ProviderAuthConfigId - Auth config to export credentials from.
-	ProviderAuthConfigId string `json:"provider_auth_config_id"`
-	// Note - Why the credentials are exported.
-	Note string `json:"note"`
-	// Metadata - Custom data to identify or organize the provider auth export. Replaces existing metadata.
-	Metadata *map[string]any `json:"metadata,omitempty"`
-}
-
 // List returns a paginated list of provider auth exports.
 func (e *ProviderDeploymentsAuthConfigsExportsEndpoint) List(params *ProviderDeploymentsAuthConfigsExportsEndpointListParams) (*exports.ProviderDeploymentsAuthConfigsExportsListOutput, error) {
 	var query map[string]any
@@ -75,19 +65,6 @@ func (e *ProviderDeploymentsAuthConfigsExportsEndpoint) Get(providerAuthExportId
 	}
 	var result exports.ProviderDeploymentsAuthConfigsExportsGetOutput
 	if err := e.client.Get(req, &result); err != nil {
-		return nil, err
-	}
-	return &result, nil
-}
-
-// Create exports the credentials of a provider auth config for use outside Metorial.
-func (e *ProviderDeploymentsAuthConfigsExportsEndpoint) Create(body *ProviderDeploymentsAuthConfigsExportsEndpointCreateBody) (*exports.ProviderDeploymentsAuthConfigsExportsCreateOutput, error) {
-	req := &endpoint.Request{
-		Path: []string{"provider-auth-config-exports"},
-		Body: body,
-	}
-	var result exports.ProviderDeploymentsAuthConfigsExportsCreateOutput
-	if err := e.client.Post(req, &result); err != nil {
 		return nil, err
 	}
 	return &result, nil

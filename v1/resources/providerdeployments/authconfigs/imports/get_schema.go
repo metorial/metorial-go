@@ -45,13 +45,13 @@ func MapProviderDeploymentsAuthConfigsImportsGetSchemaOutputToJSON(v *ProviderDe
 
 // ProviderDeploymentsAuthConfigsImportsGetSchemaQuery represents the provider deployments auth configs imports get schema query type.
 type ProviderDeploymentsAuthConfigsImportsGetSchemaQuery struct {
-	// ProviderId - Provider to resolve the schema for.
+	// ProviderId - ID or slug of the provider to resolve the schema for.
 	ProviderId *string `json:"provider_id,omitempty"`
 	// ProviderDeploymentId - Deployment to resolve the schema for.
 	ProviderDeploymentId *string `json:"provider_deployment_id,omitempty"`
 	// ProviderAuthConfigId - Auth config to resolve the schema for.
 	ProviderAuthConfigId *string `json:"provider_auth_config_id,omitempty"`
-	// ProviderAuthMethodId - Auth method to resolve the schema for.
+	// ProviderAuthMethodId - ID or key of the auth method to resolve the schema for.
 	ProviderAuthMethodId *string `json:"provider_auth_method_id,omitempty"`
 }
 

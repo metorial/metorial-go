@@ -154,7 +154,7 @@ func MapSkillsMarketplacesPluginsAddOutputToJSON(v *SkillsMarketplacesPluginsAdd
 type SkillsMarketplacesPluginsAddBody struct {
 	// SkillPluginId - Skill plugin to add to the marketplace, by ID.
 	SkillPluginId string `json:"skill_plugin_id"`
-	// SkillConfigurationId - Skill configuration for the plugin link, by ID. `null` uses the default configuration.
+	// SkillConfigurationId - Skill configuration for the plugin link, by ID. It can only tighten the default configuration, which always applies. `null` sets no configuration of its own.
 	SkillConfigurationId *nullable.Nullable[string] `json:"skill_configuration_id,omitempty"`
 	// Identifier - Slug identifying the plugin in the marketplace. Defaults to the plugin name.
 	Identifier *string `json:"identifier,omitempty"`

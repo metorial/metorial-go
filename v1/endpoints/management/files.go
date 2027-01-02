@@ -43,7 +43,7 @@ type FilesEndpointListParams struct {
 	UpdatedAt *map[string]any `json:"updated_at,omitempty"`
 }
 
-// List returns a paginated list of files.
+// List returns a paginated list of files. Files written by exports are left out; download them through the export.
 func (e *FilesEndpoint) List(instanceId string, params *FilesEndpointListParams) (*files.FilesListOutput, error) {
 	var query map[string]any
 	if params != nil {
@@ -60,7 +60,7 @@ func (e *FilesEndpoint) List(instanceId string, params *FilesEndpointListParams)
 	return &result, nil
 }
 
-// Get retrieves a file.
+// Get retrieves a file. Files written by exports are not found here; read them through the export.
 func (e *FilesEndpoint) Get(instanceId string, fileId string) (*files.FilesGetOutput, error) {
 	req := &endpoint.Request{
 		Path: []string{"instances", instanceId, "files", fileId},
@@ -72,7 +72,7 @@ func (e *FilesEndpoint) Get(instanceId string, fileId string) (*files.FilesGetOu
 	return &result, nil
 }
 
-// Delete deletes a file.
+// Delete deletes a file. Files written by exports are not found here.
 func (e *FilesEndpoint) Delete(instanceId string, fileId string) (*files.FilesDeleteOutput, error) {
 	req := &endpoint.Request{
 		Path: []string{"instances", instanceId, "files", fileId},

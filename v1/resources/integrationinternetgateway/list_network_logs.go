@@ -22,7 +22,7 @@ type IntegrationInternetGatewayListNetworkLogsOutputRecords struct {
 	Port float64 `json:"port"`
 	// Count - Requests folded into this record.
 	Count float64 `json:"count"`
-	// Result - Whether the traffic was allowed or denied. Only set for ingress logs.
+	// Result - Whether the gateway allowed or denied the traffic, when recorded.
 	Result *string `json:"result,omitempty"`
 	// FirstSeenAt - When matching traffic was first seen, as an ISO timestamp.
 	FirstSeenAt string `json:"first_seen_at"`

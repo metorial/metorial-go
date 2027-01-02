@@ -2,6 +2,7 @@ package endpoints
 
 import (
 	"github.com/metorial/metorial-go/v1/internal/endpoint"
+	"github.com/metorial/metorial-go/v1/nullable"
 	"github.com/metorial/metorial-go/v1/resources/providerdeployments/authcredentials"
 )
 
@@ -47,8 +48,10 @@ type ProviderDeploymentsAuthCredentialsEndpointListParams struct {
 
 // ProviderDeploymentsAuthCredentialsEndpointCreateBody contains the request body for Create.
 type ProviderDeploymentsAuthCredentialsEndpointCreateBody struct {
-	// ProviderId - Provider to create credentials for.
+	// ProviderId - ID or slug of the provider to create credentials for.
 	ProviderId string `json:"provider_id"`
+	// ProviderAuthMethodId - ID or key of the OAuth auth method to link these credentials to. Auto-selected when the provider has a single OAuth method; required when the provider has multiple.
+	ProviderAuthMethodId *string `json:"provider_auth_method_id,omitempty"`
 	// Name - Display name.
 	Name *string `json:"name,omitempty"`
 	// Description - Free-text description.
@@ -61,18 +64,20 @@ type ProviderDeploymentsAuthCredentialsEndpointCreateBody struct {
 
 // ProviderDeploymentsAuthCredentialsEndpointUpdateBody contains the request body for Update.
 type ProviderDeploymentsAuthCredentialsEndpointUpdateBody struct {
-	// Name - Display name.
-	Name *string `json:"name,omitempty"`
-	// Description - Free-text description.
-	Description *string `json:"description,omitempty"`
-	// Metadata - Custom data to identify or organize the provider auth credentials. Replaces existing metadata.
-	Metadata *map[string]any `json:"metadata,omitempty"`
-	// ClientId - Client ID of your OAuth app.
+	// Name - Display name. `null` clears it.
+	Name *nullable.Nullable[string] `json:"name,omitempty"`
+	// Description - Free-text description. `null` clears it.
+	Description *nullable.Nullable[string] `json:"description,omitempty"`
+	// Metadata - Custom data to identify or organize the provider auth credentials. Replaces existing metadata. `null` clears it.
+	Metadata *nullable.Nullable[map[string]any] `json:"metadata,omitempty"`
+	// ClientId - Client ID of your OAuth app. After a change, connected accounts must sign in again once their access token expires.
 	ClientId *string `json:"client_id,omitempty"`
 	// ClientSecret - Client secret of your OAuth app.
 	ClientSecret *string `json:"client_secret,omitempty"`
-	// Scopes - OAuth scopes to request.
+	// Scopes - OAuth scopes to request. Replaces the current list. For remote MCP servers, an empty list requests every scope the server lists.
 	Scopes *[]string `json:"scopes,omitempty"`
+	// CredentialsConfig - Non-sensitive OAuth app configuration values. Updating these asynchronously propagates inherited values to downstream provider configs and auth configs.
+	CredentialsConfig *map[string]any `json:"credentials_config,omitempty"`
 }
 
 // List returns a paginated list of provider auth credentials.

@@ -2,6 +2,7 @@ package management
 
 import (
 	"github.com/metorial/metorial-go/v1/internal/endpoint"
+	"github.com/metorial/metorial-go/v1/nullable"
 	"github.com/metorial/metorial-go/v1/resources/magicmcptokens"
 )
 
@@ -57,8 +58,8 @@ type MagicMcpTokensEndpointCreateBody struct {
 type MagicMcpTokensEndpointUpdateBody struct {
 	// Name - Display name.
 	Name *string `json:"name,omitempty"`
-	// Description - Free-text description.
-	Description *string `json:"description,omitempty"`
+	// Description - Free-text description. `null` clears it.
+	Description *nullable.Nullable[string] `json:"description,omitempty"`
 	// Metadata - Custom data to identify or organize the token. Replaces existing metadata.
 	Metadata *map[string]any `json:"metadata,omitempty"`
 }
@@ -155,7 +156,7 @@ func (e *MagicMcpTokensEndpoint) AddGroups(instanceId string, magicMcpTokenId st
 	return &result, nil
 }
 
-// RemoveGroups removes groups from a magic MCP token.
+// RemoveGroups removes groups from a magic MCP token. The token must keep at least one group.
 func (e *MagicMcpTokensEndpoint) RemoveGroups(instanceId string, magicMcpTokenId string, body *MagicMcpTokensEndpointRemoveGroupsBody) (*magicmcptokens.MagicMcpTokensRemoveGroupsOutput, error) {
 	req := &endpoint.Request{
 		Path: []string{"instances", instanceId, "magic-mcp-tokens", magicMcpTokenId, "remove-groups"},

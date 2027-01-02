@@ -76,7 +76,9 @@ type CustomProvidersVersionsCreateOutputDeploymentImmutableBucketScmRepoLink str
 	// IsLinked - `true` when the bucket is linked to a repository.
 	IsLinked string `json:"is_linked"`
 	// Path - Path within the repository the bucket syncs.
-	Path       *string                                                                           `json:"path,omitempty"`
+	Path *string `json:"path,omitempty"`
+	// Branch - Branch the bucket syncs.
+	Branch     string                                                                            `json:"branch"`
 	Repository CustomProvidersVersionsCreateOutputDeploymentImmutableBucketScmRepoLinkRepository `json:"repository"`
 }
 
@@ -343,13 +345,12 @@ type CustomProvidersVersionsCreateBodyFromFiles struct {
 	Encoding *string `json:"encoding,omitempty"`
 }
 
-// CustomProvidersVersionsCreateBodyFromRuntime represents one of several possible types.
-// This is a union type - only one set of fields will be populated.
+// CustomProvidersVersionsCreateBodyFromRuntime - Runtime the function runs on.
 type CustomProvidersVersionsCreateBodyFromRuntime struct {
-	// Identifier - Python runtime.
-	Identifier *string `json:"identifier,omitempty"`
-	// Version - Python version.
-	Version *string `json:"version,omitempty"`
+	// Identifier - Node.js runtime.
+	Identifier string `json:"identifier"`
+	// Version - Node.js version.
+	Version string `json:"version"`
 }
 
 // CustomProvidersVersionsCreateBodyFromRepository represents one of several possible types.
@@ -380,13 +381,13 @@ type CustomProvidersVersionsCreateBodyFrom struct {
 	Password *string `json:"password,omitempty"`
 	// RemoteUrl - URL of the remote MCP server.
 	RemoteUrl *string `json:"remote_url,omitempty"`
-	// OauthConfig - OAuth configuration sent to the remote server.
+	// OauthConfig - OAuth endpoints of the remote server, as `authorization_endpoint` and `token_endpoint` with an optional `issuer`, `userinfo_endpoint` and `registration_endpoint`. Omit to keep the current value. `null` discovers them from the server.
 	OauthConfig *map[string]any `json:"oauth_config,omitempty"`
 	// Protocol - MCP transport to use: `sse` (HTTP+SSE, 2024-11-05), `streamable_http` (session-based Streamable HTTP, 2025-03-26 to 2025-11-25), or `stateless` (sessionless Streamable HTTP, 2026-07-28)
 	Protocol *string `json:"protocol,omitempty"`
 	// Files - Source files to deploy.
 	Files *[]CustomProvidersVersionsCreateBodyFromFiles `json:"files,omitempty"`
-	// Env - Environment variables available to the function.
+	// Env - Environment variables available to the function. Defaults to none. A new version doesn’t take over those of earlier versions.
 	Env *map[string]string `json:"env,omitempty"`
 	// Runtime - Runtime the function runs on.
 	Runtime *CustomProvidersVersionsCreateBodyFromRuntime `json:"runtime,omitempty"`

@@ -61,10 +61,12 @@ type ProviderDeploymentsSetupSessionsEndpointCreateBody struct {
 	Description *string `json:"description,omitempty"`
 	// Metadata - Custom data to identify or organize the provider setup session. Replaces existing metadata.
 	Metadata *map[string]any `json:"metadata,omitempty"`
-	// ProviderAuthMethodId - The authentication method to use (e.g., OAuth flow)
+	// ProviderAuthMethodId - ID or key of the auth method to use.
 	ProviderAuthMethodId *string `json:"provider_auth_method_id,omitempty"`
 	// ProviderAuthCredentialsId - Optional OAuth app credentials to use instead of defaults
 	ProviderAuthCredentialsId *string `json:"provider_auth_credentials_id,omitempty"`
+	// ProviderConfigId - Existing provider config to bind to this setup session so its values are reused and inherited by auth inputs.
+	ProviderConfigId *string `json:"provider_config_id,omitempty"`
 	// IdentityId - Optional identity to link this setup session to
 	IdentityId *string `json:"identity_id,omitempty"`
 	// ConsumerId - Optional consumer to link this setup session to

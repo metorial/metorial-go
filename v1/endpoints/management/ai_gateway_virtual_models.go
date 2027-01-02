@@ -36,12 +36,14 @@ type AiGatewayVirtualModelsEndpointListParams struct {
 type AiGatewayVirtualModelsEndpointCreateBody struct {
 	// Slug - The model name to send in requests to use the virtual model. Defaults to one derived from the name, with a number added when it is taken.
 	Slug *string `json:"slug,omitempty"`
-	// Name - The virtual model's name
+	// Name - Display name, from 1 to 200 characters.
 	Name string `json:"name"`
-	// Description - What the virtual model is for
+	// Description - Free-text description.
 	Description *string `json:"description,omitempty"`
 	// Definition - How the virtual model routes requests. Defaults to sending every request to one recommended model the instance can use.
 	Definition *map[string]any `json:"definition,omitempty"`
+	// BypassReason - Why to go live without a comparison the instance requires, up to 500 characters, not blank. Requires permission to manage the AI gateway. Saved with the version only when a comparison was missing.
+	BypassReason *string `json:"bypass_reason,omitempty"`
 }
 
 // AiGatewayVirtualModelsEndpointCreateFromTemplateBody contains the request body for CreateFromTemplate.
@@ -50,7 +52,7 @@ type AiGatewayVirtualModelsEndpointCreateFromTemplateBody struct {
 	Template string `json:"template"`
 	// Slug - The model name to send in requests to use the virtual model. Defaults to one derived from the name, with a number added when it is taken.
 	Slug *string `json:"slug,omitempty"`
-	// Name - The virtual model's name
+	// Name - Display name, from 1 to 200 characters.
 	Name string `json:"name"`
 	// Description - What the virtual model is for. Defaults to the template's description.
 	Description *string `json:"description,omitempty"`
@@ -58,6 +60,8 @@ type AiGatewayVirtualModelsEndpointCreateFromTemplateBody struct {
 	Parameters *map[string]string `json:"parameters,omitempty"`
 	// DecisionConnectionId - The ID of your own provider connection to run the template's decision model on. Omit to use Metorial's, billed per call.
 	DecisionConnectionId *string `json:"decision_connection_id,omitempty"`
+	// BypassReason - Why to go live without a comparison the instance requires, up to 500 characters, not blank. Requires permission to manage the AI gateway. Saved with the version only when a comparison was missing.
+	BypassReason *string `json:"bypass_reason,omitempty"`
 }
 
 // AiGatewayVirtualModelsEndpointApplyTemplateBody contains the request body for ApplyTemplate.
@@ -66,6 +70,8 @@ type AiGatewayVirtualModelsEndpointApplyTemplateBody struct {
 	Template string `json:"template"`
 	// StarterVersionId - The ID of the virtual model version created with the virtual model
 	StarterVersionId string `json:"starter_version_id"`
+	// BypassReason - Why to go live without a comparison the instance requires, up to 500 characters, not blank. Requires permission to manage the AI gateway. Saved with the version only when a comparison was missing.
+	BypassReason *string `json:"bypass_reason,omitempty"`
 }
 
 // AiGatewayVirtualModelsEndpointTestDraftBody contains the request body for TestDraft.
@@ -78,7 +84,7 @@ type AiGatewayVirtualModelsEndpointTestDraftBody struct {
 	Dialect string `json:"dialect"`
 	// Request - The request body to route, in the format given by dialect
 	Request map[string]any `json:"request"`
-	// Metadata - Request metadata as sent in the x-metorial-metadata header. Rules read it as metadata.
+	// Metadata - Request metadata as sent in the x-metorial-metadata header. Rules read it as metadata, without case_code.
 	Metadata *map[string]string `json:"metadata,omitempty"`
 	// ForcedSignals - Signal values to use instead of asking the decision model, keyed by signal name, e.g. to see where `complexity` at its highest level routes. The decision model is not called when every signal is forced. Unknown signals, wrong types and unknown options or levels are rejected.
 	ForcedSignals *map[string]any `json:"forced_signals,omitempty"`
@@ -88,24 +94,32 @@ type AiGatewayVirtualModelsEndpointTestDraftBody struct {
 type AiGatewayVirtualModelsEndpointValidateBody struct {
 	// Definition - The definition to check, in the shape `definition` has when you create or update a virtual model.
 	Definition map[string]any `json:"definition"`
-	// Slug - The slug the virtual model has or will have. Pass it to also check that the definition does not route to the virtual model itself and whether the slug shadows a catalog model.
+	// Slug - The slug the virtual model has or will have. Pass it to also check that the definition does not route to the virtual model itself, whether the slug shadows a catalog model, and which comparisons are missing.
 	Slug *string `json:"slug,omitempty"`
 }
 
 // AiGatewayVirtualModelsEndpointUpdateBody contains the request body for Update.
 type AiGatewayVirtualModelsEndpointUpdateBody struct {
-	// Name - The virtual model's name
+	// Name - Display name, from 1 to 200 characters.
 	Name *string `json:"name,omitempty"`
 	// Description - What the virtual model is for. Pass null to clear it.
 	Description *nullable.Nullable[string] `json:"description,omitempty"`
 	// Definition - How the virtual model picks a model for each request
 	Definition *map[string]any `json:"definition,omitempty"`
+	// BypassReason - Why to go live without a comparison the instance requires, up to 500 characters, not blank. Requires permission to manage the AI gateway. Saved with the version only when a comparison was missing.
+	BypassReason *string `json:"bypass_reason,omitempty"`
+	// ExpectedVersionId - The ID of the version you made your change from. Fails with a 409 error when another version is current by now.
+	ExpectedVersionId *string `json:"expected_version_id,omitempty"`
+	// ExpectedMetadata - Pass the name and description you read, including `null` for an unset description. The update fails with HTTP 409 if either value changed.
+	ExpectedMetadata *map[string]any `json:"expected_metadata,omitempty"`
 }
 
 // AiGatewayVirtualModelsEndpointRollbackBody contains the request body for Rollback.
 type AiGatewayVirtualModelsEndpointRollbackBody struct {
 	// VersionId - The ID of the version to roll back to
 	VersionId string `json:"version_id"`
+	// BypassReason - Why to go live without a comparison the instance requires, up to 500 characters, not blank. Requires permission to manage the AI gateway. Saved with the version only when a comparison was missing.
+	BypassReason *string `json:"bypass_reason,omitempty"`
 }
 
 // AiGatewayVirtualModelsEndpointTestBody contains the request body for Test.
@@ -118,7 +132,7 @@ type AiGatewayVirtualModelsEndpointTestBody struct {
 	Dialect string `json:"dialect"`
 	// Request - The request body to route, in the format given by dialect
 	Request map[string]any `json:"request"`
-	// Metadata - Request metadata as sent in the x-metorial-metadata header. Rules read it as metadata.
+	// Metadata - Request metadata as sent in the x-metorial-metadata header. Rules read it as metadata, without case_code.
 	Metadata *map[string]string `json:"metadata,omitempty"`
 	// ForcedSignals - Signal values to use instead of asking the decision model, keyed by signal name, e.g. to see where `complexity` at its highest level routes. The decision model is not called when every signal is forced. Unknown signals, wrong types and unknown options or levels are rejected.
 	ForcedSignals *map[string]any `json:"forced_signals,omitempty"`
@@ -200,7 +214,7 @@ func (e *AiGatewayVirtualModelsEndpoint) ApplyTemplate(instanceId string, virtua
 	return &result, nil
 }
 
-// TestDraft routes a request through an unsaved definition and shows which rule and models it picks. Nothing is sent to a provider, but the decision model is called and billed when a rule reads signals.
+// TestDraft shows which rule and models an unsaved definition selects without generating a response. Rules that need signals can trigger a paid decision call. Self-hosted calls use your configured cost estimate.
 func (e *AiGatewayVirtualModelsEndpoint) TestDraft(instanceId string, body *AiGatewayVirtualModelsEndpointTestDraftBody) (*virtualmodels.AiGatewayVirtualModelsTestDraftOutput, error) {
 	req := &endpoint.Request{
 		Path: []string{"instances", instanceId, "ai-gateway", "virtual-models", "test"},
@@ -226,7 +240,7 @@ func (e *AiGatewayVirtualModelsEndpoint) Validate(instanceId string, body *AiGat
 	return &result, nil
 }
 
-// Update updates the name, description or definition of a virtual model. A new definition becomes a new version and takes effect right away.
+// Update updates the name, description or definition of a virtual model. A new definition becomes a new version and takes effect right away. Fails with `model_comparison_required` when the instance requires comparisons and requests would move to a model that has not passed one.
 func (e *AiGatewayVirtualModelsEndpoint) Update(instanceId string, virtualModelId string, body *AiGatewayVirtualModelsEndpointUpdateBody) (*virtualmodels.AiGatewayVirtualModelsUpdateOutput, error) {
 	req := &endpoint.Request{
 		Path: []string{"instances", instanceId, "ai-gateway", "virtual-models", virtualModelId},
@@ -251,7 +265,7 @@ func (e *AiGatewayVirtualModelsEndpoint) Delete(instanceId string, virtualModelI
 	return &result, nil
 }
 
-// Rollback makes an earlier version current again without creating a new version. Later versions stay in the history.
+// Rollback makes an earlier version current again without creating a new version. Later versions stay in the history. A version with `comparison_missing` needs passing comparisons, or a new `bypass_reason`.
 func (e *AiGatewayVirtualModelsEndpoint) Rollback(instanceId string, virtualModelId string, body *AiGatewayVirtualModelsEndpointRollbackBody) (*virtualmodels.AiGatewayVirtualModelsRollbackOutput, error) {
 	req := &endpoint.Request{
 		Path: []string{"instances", instanceId, "ai-gateway", "virtual-models", virtualModelId, "rollback"},
@@ -264,7 +278,7 @@ func (e *AiGatewayVirtualModelsEndpoint) Rollback(instanceId string, virtualMode
 	return &result, nil
 }
 
-// Test routes a request through the virtual model and shows which rule and models it picks. Nothing is sent to a provider, but the decision model is called and billed when a rule reads signals.
+// Test shows which rule and models the virtual model selects without generating a response. Rules that need signals can trigger a paid decision call. Self-hosted calls use your configured cost estimate.
 func (e *AiGatewayVirtualModelsEndpoint) Test(instanceId string, virtualModelId string, body *AiGatewayVirtualModelsEndpointTestBody) (*virtualmodels.AiGatewayVirtualModelsTestOutput, error) {
 	req := &endpoint.Request{
 		Path: []string{"instances", instanceId, "ai-gateway", "virtual-models", virtualModelId, "test"},
@@ -277,7 +291,7 @@ func (e *AiGatewayVirtualModelsEndpoint) Test(instanceId string, virtualModelId 
 	return &result, nil
 }
 
-// Replay routes the virtual model's most recent logged requests again, through the current definition or a draft, and shows which would be routed differently. Only requests whose content was logged are replayed. Logged decision model answers are reused while the signals are unchanged; otherwise the decision model is called and billed.
+// Replay previews live or draft rules on recent API generation requests with logged content. Uses instance permissions and a fixed draw, without simulating provider failover. Decision calls can incur charges. Self-hosted models run again whenever signals are needed. Requires inference log access.
 func (e *AiGatewayVirtualModelsEndpoint) Replay(instanceId string, virtualModelId string, body *AiGatewayVirtualModelsEndpointReplayBody) (*virtualmodels.AiGatewayVirtualModelsReplayOutput, error) {
 	req := &endpoint.Request{
 		Path: []string{"instances", instanceId, "ai-gateway", "virtual-models", virtualModelId, "replay"},

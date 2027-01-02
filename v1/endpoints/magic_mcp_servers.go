@@ -2,6 +2,7 @@ package endpoints
 
 import (
 	"github.com/metorial/metorial-go/v1/internal/endpoint"
+	"github.com/metorial/metorial-go/v1/nullable"
 	"github.com/metorial/metorial-go/v1/resources/magicmcpservers"
 )
 
@@ -33,7 +34,9 @@ type MagicMcpServersEndpointListParams struct {
 	Status *any `json:"status,omitempty"`
 	// MagicMcpGroupId - Only return servers in these groups.
 	MagicMcpGroupId *any `json:"magic_mcp_group_id,omitempty"`
-	// ProviderTemplateId - Only return servers built from these provider templates.
+	// ConnectorId - Only return servers built from these connectors.
+	ConnectorId *any `json:"connector_id,omitempty"`
+	// ProviderTemplateId - Deprecated name of `connector_id`.
 	ProviderTemplateId *any `json:"provider_template_id,omitempty"`
 	// IntegrationInstanceId - Only return servers built from these integration instances.
 	IntegrationInstanceId *any `json:"integration_instance_id,omitempty"`
@@ -61,24 +64,32 @@ type MagicMcpServersEndpointCreateBody struct {
 	Description *string `json:"description,omitempty"`
 	// Metadata - Custom data to identify or organize the server. Replaces existing metadata.
 	Metadata *map[string]any `json:"metadata,omitempty"`
-	// ProviderTemplateId - Provider template to build the server from.
+	// ConnectorId - Connector to build the server from. The server uses one of its integrations and runs without the connector’s flow. To use several integrations, create a server for each and combine them in a magic MCP endpoint.
+	ConnectorId *string `json:"connector_id,omitempty"`
+	// IntegrationId - Integration of the connector the server uses. Requires `connector_id`. Defaults to the connector’s first integration.
+	IntegrationId *string `json:"integration_id,omitempty"`
+	// ProviderTemplateId - Deprecated name of `connector_id`.
 	ProviderTemplateId *string `json:"provider_template_id,omitempty"`
 	// IntegrationInstanceId - Integration instance to build the server from.
 	IntegrationInstanceId *string `json:"integration_instance_id,omitempty"`
+	// ProviderAuthConfigId - Auth config the server signs in with. Requires `connector_id`, and the integration the server uses must have exactly one provider.
+	ProviderAuthConfigId *string `json:"provider_auth_config_id,omitempty"`
 	// ConsumerProfileId - Consumer profile that will own the server.
 	ConsumerProfileId *string `json:"consumer_profile_id,omitempty"`
 }
 
 // MagicMcpServersEndpointUpdateBody contains the request body for Update.
 type MagicMcpServersEndpointUpdateBody struct {
-	// Name - Display name.
-	Name *string `json:"name,omitempty"`
-	// Description - Free-text description.
-	Description *string `json:"description,omitempty"`
+	// Name - Display name. `null` clears it.
+	Name *nullable.Nullable[string] `json:"name,omitempty"`
+	// Description - Free-text description. `null` clears it.
+	Description *nullable.Nullable[string] `json:"description,omitempty"`
 	// Metadata - Custom data to identify or organize the server. Replaces existing metadata.
 	Metadata *map[string]any `json:"metadata,omitempty"`
 	// Aliases - Connection slugs for the server.
 	Aliases *[]string `json:"aliases,omitempty"`
+	// ProviderAuthConfigId - Auth config the server signs in with. `null` goes back to the default auth config of the deployment, and is refused if there is none and the provider requires one. The integration behind the server must have exactly one provider.
+	ProviderAuthConfigId *nullable.Nullable[string] `json:"provider_auth_config_id,omitempty"`
 }
 
 // List returns a paginated list of magic MCP servers.

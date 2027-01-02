@@ -33,7 +33,7 @@ type AiGatewayTokensListOutputItems struct {
 	Secret *string `json:"secret,omitempty"`
 	// Consumer - The consumer the token was created for. Inference logs and usage can be filtered by it. Null if the token has no consumer or the consumer no longer exists.
 	Consumer *AiGatewayTokensListOutputItemsConsumer `json:"consumer,omitempty"`
-	// Metadata - User-defined metadata. Virtual model rules can read it as token.metadata.
+	// Metadata - User-defined metadata. Virtual model rules can read it as `token.metadata`, except `case_code`, which is also left out here if you can’t read inference logs.
 	Metadata map[string]string `json:"metadata"`
 	// LastUsedAt - When the token last made a request
 	LastUsedAt *time.Time `json:"last_used_at,omitempty"`
@@ -41,6 +41,10 @@ type AiGatewayTokensListOutputItems struct {
 	LastUsedUserAgent *string `json:"last_used_user_agent,omitempty"`
 	// ExpiresAt - When the token stops working. Null if it never expires.
 	ExpiresAt *time.Time `json:"expires_at,omitempty"`
+	// SuspendedAt - When the token stopped accepting requests because of its consumer. `null` while it isn’t suspended.
+	SuspendedAt *time.Time `json:"suspended_at,omitempty"`
+	// SuspensionReason - `consumer_lost_access` when the consumer has no portal access in the instance and isn’t a member of the organization. `restore_required` when they lost access and got it back, and the token is from before that. It stays suspended until you restore or revoke it.
+	SuspensionReason *string `json:"suspension_reason,omitempty"`
 	// RevokedAt - When the token was revoked
 	RevokedAt *time.Time `json:"revoked_at,omitempty"`
 	CreatedAt time.Time  `json:"created_at"`
@@ -98,7 +102,7 @@ type AiGatewayTokensListQuery struct {
 	ConsumerId *any `json:"consumer_id,omitempty"`
 	// HasConsumer - Pass `true` for only tokens created for a consumer, or `false` for only tokens without one.
 	HasConsumer *bool `json:"has_consumer,omitempty"`
-	// Status - Only tokens in one of these states. `active` tokens accept requests, `expired` tokens passed their `expires_at`, and `revoked` tokens were revoked, whether or not they had also expired.
+	// Status - Only tokens in one of these states. `active` tokens accept requests, `suspended` tokens belong to a consumer who lost access, `expired` tokens passed their `expires_at`, and `revoked` tokens were revoked, whether or not they had also expired.
 	Status *any `json:"status,omitempty"`
 	// Search - Only tokens whose name, prefix or consumer name contains this text, ignoring case, or whose ID or consumer's ID equals it.
 	Search *string `json:"search,omitempty"`

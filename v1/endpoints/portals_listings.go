@@ -5,7 +5,7 @@ import (
 	"github.com/metorial/metorial-go/v1/resources/portals/listings"
 )
 
-// PortalsListingsEndpoint provides access to a portal listing is the shared catalog entry for one integration, skill, or skill set on a portal. Access rules decide which consumer groups see it.
+// PortalsListingsEndpoint provides access to a portal listing is the shared catalog entry for one connector, server, skill, or skill set on a portal. Access rules decide which consumer groups see it.
 type PortalsListingsEndpoint struct {
 	client *endpoint.Client
 }
@@ -31,8 +31,12 @@ type PortalsListingsEndpointListParams struct {
 	Search *string `json:"search,omitempty"`
 	// ConsumerSurfaceProviderGroupId - Only return listings in these provider groups.
 	ConsumerSurfaceProviderGroupId *any `json:"consumer_surface_provider_group_id,omitempty"`
-	// ProviderTemplateId - Only return listings for these provider templates.
+	// ConnectorId - Only return listings for these connectors.
+	ConnectorId *any `json:"connector_id,omitempty"`
+	// ProviderTemplateId - Deprecated name of `connector_id`.
 	ProviderTemplateId *any `json:"provider_template_id,omitempty"`
+	// IntegrationId - Only return listings of connectors that include one of these integrations.
+	IntegrationId *any `json:"integration_id,omitempty"`
 	// MagicMcpServerId - Only return listings for these magic MCP servers.
 	MagicMcpServerId *any `json:"magic_mcp_server_id,omitempty"`
 	// SkillId - Only return listings for these skills.
@@ -59,7 +63,7 @@ type PortalsListingsEndpointCreateBody struct {
 	Readme *string `json:"readme,omitempty"`
 	// IsDiscoverable - Whether every consumer on the portal can find this listing in the catalog and request access. When false, only consumers who already have access through one of their groups see it. Defaults to true.
 	IsDiscoverable *bool `json:"is_discoverable,omitempty"`
-	// Access - The integration, skill, or skill set the listing is for.
+	// Access - The connector, server, skill, or skill set the listing is for.
 	Access any `json:"access"`
 }
 

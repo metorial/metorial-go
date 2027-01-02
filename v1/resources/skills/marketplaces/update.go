@@ -177,7 +177,7 @@ type SkillsMarketplacesUpdateBody struct {
 	Description *nullable.Nullable[string] `json:"description,omitempty"`
 	// ImageFileId - Image file for the marketplace, by ID. `null` resets to the default image.
 	ImageFileId *nullable.Nullable[string] `json:"image_file_id,omitempty"`
-	// SkillConfigurationId - Skill configuration for the marketplace, by ID. `null` uses the default configuration.
+	// SkillConfigurationId - Skill configuration for the marketplace, by ID. It can only tighten the default configuration, which always applies. `null` sets no configuration of its own.
 	SkillConfigurationId *nullable.Nullable[string] `json:"skill_configuration_id,omitempty"`
 	// RepositoryAccessMode - How syncs reach linked repositories. `pull_request` opens a pull request, `default_branch` pushes directly.
 	RepositoryAccessMode *string `json:"repository_access_mode,omitempty"`

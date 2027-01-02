@@ -347,7 +347,7 @@ type IntegrationsInstancesCreateBodyProviders struct {
 	ProviderId string `json:"provider_id"`
 	// ProviderConfigId - Provider config the entry runs with. Omitted uses the shared config.
 	ProviderConfigId *string `json:"provider_config_id,omitempty"`
-	// ProviderAuthConfigId - Credentials the entry runs with. Omitted leaves them unset.
+	// ProviderAuthConfigId - Credentials the entry runs with. Omitted keeps the current ones. `null`, or omitted on a new entry, uses the deployment’s default ones.
 	ProviderAuthConfigId *string `json:"provider_auth_config_id,omitempty"`
 	// ToolFilters - Limits which tools the provider can call. Omitted allows all tools.
 	ToolFilters *any `json:"tool_filters,omitempty"`
